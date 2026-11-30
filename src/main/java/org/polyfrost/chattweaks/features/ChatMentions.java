@@ -112,7 +112,7 @@ public final class ChatMentions {
     }
 
     public static boolean isLikelyPlayerChat(String plain) {
-        return plain.contains(": ") || VANILLA_CHAT_PREFIX.matcher(plain).find();
+        return plain.contains(": ") || plain.contains(" » ") || VANILLA_CHAT_PREFIX.matcher(plain).find();
     }
 
     public static void updateNick(String text, MessageSource source) {
@@ -252,11 +252,16 @@ public final class ChatMentions {
     }
 
     private static boolean isLocalSenderPrefix(String prefix, String name, String currentNick, boolean whisper) {
-        if (whisper && (prefix.startsWith("To ") || prefix.startsWith("You whisper to "))) {
-            return true;
+        if (prefix.startsWith("To ") || prefix.startsWith("You whisper to ")) {
+            return whisper;
         }
         int channel = prefix.lastIndexOf(" > ");
         String actor = channel >= 0 ? prefix.substring(channel + 3) : prefix;
+        if (actor.startsWith("From ")) {
+            actor = actor.substring("From ".length());
+        } else if (actor.endsWith(" whispers to you")) {
+            actor = actor.substring(0, actor.length() - " whispers to you".length());
+        }
         actor = BRACKET_TAG.matcher(actor).replaceAll(" ").trim();
         return mentions(actor, name, true)
             || (currentNick != null && !currentNick.isEmpty() && mentions(actor, currentNick, true));

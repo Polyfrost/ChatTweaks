@@ -47,6 +47,9 @@ public class ChatMentionsTest {
             ChatMentions.shouldPing("<Alex> Steve has joined", "Steve", false)
         );
         Assertions.assertTrue(
+            ChatMentions.shouldPing("Alex » Steve has joined our party every week", "Steve", false)
+        );
+        Assertions.assertTrue(
             ChatMentions.shouldPing("Steve has joined the game", "Steve", "", false, false, MessageSource.PLAYER)
         );
     }
@@ -90,6 +93,10 @@ public class ChatMentionsTest {
         ChatMentions.onOutgoing("/r hey Steve", t0);
         Assertions.assertFalse(ChatMentions.consumeEcho("From [VIP] Alex: hey Steve", "Steve", "", t0 + 50L));
         Assertions.assertTrue(ChatMentions.consumeEcho("To [VIP] Alex: hey Steve", "Steve", "", t0 + 60L));
+
+        ChatMentions.onOutgoing("/r hi From", t0);
+        Assertions.assertFalse(ChatMentions.consumeEcho("From [VIP] Alex: hi From", "From", "", t0 + 50L));
+        Assertions.assertTrue(ChatMentions.consumeEcho("[VIP] From: hi From", "From", "", t0 + 60L));
 
         ChatMentions.onOutgoing("nicked hello", t0);
         Assertions.assertTrue(ChatMentions.consumeEcho("[VIP] Disguise99: nicked hello", "Steve", "Disguise99", t0 + 50L));
