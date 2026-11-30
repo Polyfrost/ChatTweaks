@@ -14,6 +14,8 @@
     //? if = 1.8.9
     //"ChatMessageC2SPacketMixin",
     "ChatScreenMixin",
+    //? if > 1.8.9
+    "ClientPacketListenerMixin",
     "ComponentRenderUtilsMixin",
     "EditBoxMixin",
     //? if = 1.8.9
@@ -21,6 +23,8 @@
     "GuiMixin",
     //? if > 1.8.9
     "LiteralCommandNodeMixin",
+    //? if = 1.8.9
+    //"LocalClientPlayerEntityMixin",
     "MutableComponentMixin",
     "ScreenMixin",
     "StyleMixin"

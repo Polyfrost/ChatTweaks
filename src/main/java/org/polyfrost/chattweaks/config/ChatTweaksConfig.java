@@ -1,7 +1,9 @@
 package org.polyfrost.chattweaks.config;
 
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.features.ChatMentions;
 import org.polyfrost.oneconfig.api.config.v1.Config;
+import org.polyfrost.oneconfig.api.config.v1.Property;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
@@ -26,6 +28,13 @@ public class ChatTweaksConfig extends Config {
         hideIf("timestampsRightBracket", () -> timestampsBrackets != 5);
         hideIf("saveChatHistoryInterval", () -> !saveChatHistory);
         hideIf("sessionMarkers", () -> !saveChatHistory);
+        addDependency("chatPingSound", "playSoundOnMention");
+        addDependency("chatPingSoundCustom", "playSoundOnMention");
+        addDependency("chatPingSoundCustom", "Mention Sound", () ->
+                chatPingSound == ChatMentions.SOUND_CUSTOM ? Property.Display.SHOWN : Property.Display.DISABLED);
+        addDependency("chatPingExactMatch", "playSoundOnMention");
+        addDependency("chatPingJoins", "playSoundOnMention");
+        addDependency("chatPingVolume", "playSoundOnMention");
     }
 
     @Switch(
@@ -263,4 +272,49 @@ public class ChatTweaksConfig extends Config {
             min = 5, max = 50, step = 1
     )
     public float imagePreviewWidth = 25F;
+
+    @Switch(
+            title = "Mention Ping",
+            description = "Play a sound when your username (or Hypixel nick) appears in chat.",
+            subcategory = "Mention Ping"
+    )
+    public boolean playSoundOnMention = false;
+
+    @Dropdown(
+            title = "Mention Sound",
+            description = "Sound played for a mention. Choose Custom to enter any sound ID.",
+            options = {"Experience Orb", "Level Up", "Arrow Hit", "Click", "Pling", "Custom"},
+            subcategory = "Mention Ping"
+    )
+    public int chatPingSound = ChatMentions.SOUND_EXPERIENCE_ORB;
+
+    @Text(
+            title = "Custom Sound ID",
+            description = "Any registered sound ID, including resource-pack sounds. Falls back to Experience Orb if empty or unregistered.",
+            subcategory = "Mention Ping",
+            placeholder = "e.g. note.pling or minecraft:block.note_block.pling"
+    )
+    public String chatPingSoundCustom = "";
+
+    @Switch(
+            title = "Ping Exact Match",
+            description = "Only ping when your name appears as a whole word instead of a substring.",
+            subcategory = "Mention Ping"
+    )
+    public boolean chatPingExactMatch = false;
+
+    @Switch(
+            title = "Ping on Join Messages",
+            description = "Also ping on lobby and game join lines containing your name.",
+            subcategory = "Mention Ping"
+    )
+    public boolean chatPingJoins = false;
+
+    @Slider(
+            title = "Ping Volume",
+            description = "Volume of the mention ping sound (scaled by Minecraft's sound volume settings).",
+            subcategory = "Mention Ping",
+            min = 0, max = 100, step = 1
+    )
+    public float chatPingVolume = 25F;
 }

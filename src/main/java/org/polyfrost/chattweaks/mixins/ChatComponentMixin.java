@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.features.ChatMentions;
 import org.polyfrost.chattweaks.features.CompactChat;
 import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatUtils;
@@ -75,6 +76,12 @@ public abstract class ChatComponentMixin {
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
+        if (source != GuiMessageSource.SYSTEM_CLIENT) {
+            ChatMentions.MessageSource msgSource = source == GuiMessageSource.PLAYER
+                    ? ChatMentions.MessageSource.PLAYER
+                    : ChatMentions.MessageSource.SERVER_SYSTEM;
+            ChatMentions.onMessage(component, msgSource);
+        }
         chattweaks$dropBlank(component, ci);
     }
 
@@ -91,6 +98,10 @@ public abstract class ChatComponentMixin {
     //?} elif > 1.8.9 {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
+        ChatMentions.MessageSource msgSource = signature != null
+                ? ChatMentions.MessageSource.PLAYER
+                : ChatMentions.MessageSource.UNKNOWN;
+        ChatMentions.onMessage(component, msgSource);
         chattweaks$dropBlank(component, ci);
     }
 
@@ -106,6 +117,9 @@ public abstract class ChatComponentMixin {
     *///?} else {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
+        if (id == 0) {
+            ChatMentions.onMessage(component, ChatMentions.MessageSource.UNKNOWN);
+        }
         chattweaks$dropBlank(component, ci);
     }
 
