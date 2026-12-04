@@ -29,8 +29,8 @@ public class ChatTweaksConfig extends Config {
     }
 
     @Switch(
-            title = "Global Mod Toggle",
-            description = "Toggle all mod features on or off."
+            title = "Enabled",
+            description = "Turn all ChatTweaks features on or off."
     )
     public boolean modEnabled = true;
 
@@ -51,8 +51,8 @@ public class ChatTweaksConfig extends Config {
     public int increaseChatHistoryLimit = 1000;
 
     @Switch(
-            title = "Don't Clear Chat History",
-            description = "Skip clearing chat history when disconnecting from a world.",
+            title = "Keep Chat History When Leaving",
+            description = "Keep your chat history when you leave a world or server.",
             subcategory = "History"
     )
     public boolean dontClearChatHistory = true;
@@ -87,14 +87,14 @@ public class ChatTweaksConfig extends Config {
     public boolean compactChat = true;
 
     @Switch(
-            title = "Consecutive Compact Chat",
-            description = "Only compact messages if they're consecutive.",
+            title = "Only Stack Messages in a Row",
+            description = "Only stack a message if the same message came right before it.",
             subcategory = "Compact Chat"
     )
     public boolean consecutiveCompactChat;
 
     @Switch(
-            title = "Don't Compact Screenshots",
+            title = "Keep Screenshots Separate",
             description = "Leave screenshot messages alone so each one keeps its own file link.",
             subcategory = "Compact Chat"
     )
@@ -211,7 +211,7 @@ public class ChatTweaksConfig extends Config {
 
     //? if > 1.8.9 {
     @Switch(
-            title = "Fuzzy Autocomplete",
+            title = "Smarter Command Suggestions",
             description = "Suggest commands that contain what you typed instead of only the ones starting with it.",
             subcategory = "Commands"
     )
