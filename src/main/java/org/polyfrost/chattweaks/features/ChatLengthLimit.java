@@ -4,45 +4,18 @@ package org.polyfrost.chattweaks.features;
 /*import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.handler.ClientQueryPacketHandler;
-import net.minecraft.network.Connection;
-import net.minecraft.network.NetworkProtocol;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
-import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
-import net.minecraft.network.packet.s2c.query.PingS2CPacket;
-import net.minecraft.network.packet.s2c.query.ServerStatusS2CPacket;
-import net.minecraft.server.ServerStatus;
-import net.minecraft.text.LiteralText;
-import org.polyfrost.oneconfig.api.event.v1.EventManager;
-import org.polyfrost.oneconfig.api.event.v1.events.ServerJoinEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
-import java.lang.ref.WeakReference;
-import java.net.InetAddress;
+import java.util.Locale;
 *///?}
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatUtils;
 
 public final class ChatLengthLimit {
     //? if = 1.8.9 {
-    /*private static final Logger LOGGER = LoggerFactory.getLogger(ChatLengthLimit.class);
-    private static final int EXTENDED_CHAT_LIMIT = 256;
-    private static final int EXTENDED_CHAT_PROTOCOL = 315;
-    private static final long PING_TIMEOUT_MS = 5000L;
-
-    private static volatile WeakReference<Connection> checkedFor = new WeakReference<>(null);
-    private static volatile WeakReference<Connection> extendedFor = new WeakReference<>(null);
+    /*private static final int EXTENDED_CHAT_LIMIT = 256;
     *///?}
 
     private ChatLengthLimit() {
-    }
-
-    public static void init() {
-        //? if = 1.8.9
-        //EventManager.register(ServerJoinEvent.class, ChatLengthLimit::onJoin);
     }
 
     public static int get(boolean command) {
@@ -52,106 +25,34 @@ public final class ChatLengthLimit {
         if (listener == null || !ChatTweaks.config.modEnabled) {
             return ChatUtils.VANILLA_CHAT_LIMIT;
         }
-        Connection connection = listener.getConnection();
-        if (connection.isLocal()) {
+        if (listener.getConnection().isLocal()) {
             if (command && bypass) {
                 return ChatUtils.COMMAND_LIMIT;
             }
             return ChatTweaks.config.extendedChatLength ? EXTENDED_CHAT_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
         }
-        if (!ChatTweaks.config.extendedChatLength) {
-            return ChatUtils.VANILLA_CHAT_LIMIT;
-        }
-        if (checkedFor.get() != connection) {
-            startCheck(connection);
-        }
-        return extendedFor.get() == connection ? EXTENDED_CHAT_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
+        return ChatTweaks.config.extendedChatLength && acceptsExtendedChat(Minecraft.getInstance().getCurrentServer())
+                ? EXTENDED_CHAT_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
         *///?} else
         return command && bypass ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
     }
 
     //? if = 1.8.9 {
-    /*private static void onJoin() {
-        ClientPacketListener listener = Minecraft.getInstance().getConnection();
-        if (listener != null && !listener.getConnection().isLocal()) {
-            startCheck(listener.getConnection());
-        }
-    }
-
-    private static synchronized void startCheck(Connection connection) {
-        if (checkedFor.get() == connection) {
-            return;
-        }
-        checkedFor = new WeakReference<>(connection);
-        extendedFor = new WeakReference<>(null);
-        ServerData server = Minecraft.getInstance().getCurrentServer();
+    /*private static boolean acceptsExtendedChat(ServerData server) {
         if (server == null || server.ip == null) {
-            return;
-        }
-        String ip = server.ip;
-        Thread thread = new Thread(() -> {
-            if (supportsExtendedChat(ip)) {
-                extendedFor = new WeakReference<>(connection);
-            }
-        }, "ChatTweaks Chat Length Check");
-        thread.setDaemon(true);
-        thread.start();
-    }
-
-    private static boolean supportsExtendedChat(String ip) {
-        ServerAddress address = ServerAddress.parse(ip);
-        Connection connection = null;
-        try {
-            connection = Connection.connect(InetAddress.getByName(address.getAddress()), address.getPort(), false);
-            StatusListener listener = new StatusListener();
-            connection.setListener(listener);
-            connection.send(new HandshakeC2SPacket(EXTENDED_CHAT_PROTOCOL, address.getAddress(), address.getPort(), NetworkProtocol.STATUS));
-            connection.send(new ServerStatusC2SPacket());
-            long deadline = System.currentTimeMillis() + PING_TIMEOUT_MS;
-            while (listener.protocol == StatusListener.WAITING && System.currentTimeMillis() < deadline) {
-                if (connection.isConnected()) {
-                    connection.tick();
-                } else {
-                    connection.handleDisconnection();
-                }
-                Thread.sleep(50L);
-            }
-            return listener.protocol >= EXTENDED_CHAT_PROTOCOL;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
             return false;
-        } catch (Exception e) {
-            LOGGER.debug("Could not check chat length support for {}", ip, e);
-            return false;
-        } finally {
-            if (connection != null && connection.isConnected()) {
-                connection.disconnect(new LiteralText("Done"));
-            }
         }
-    }
-
-    private static final class StatusListener implements ClientQueryPacketHandler {
-        private static final int WAITING = Integer.MIN_VALUE;
-        private static final int FAILED = -1;
-
-        private volatile int protocol = WAITING;
-
-        @Override
-        public void handleServerStatus(ServerStatusS2CPacket packet) {
-            ServerStatus.Version version = packet.getServerStatus().getVersion();
-            protocol = version == null ? FAILED : version.getProtocol();
+        String host = server.ip.trim().toLowerCase(Locale.ROOT);
+        if (host.startsWith("[")) {
+            int end = host.indexOf(']');
+            host = end < 0 ? host.substring(1) : host.substring(1, end);
+        } else if (host.indexOf(':') == host.lastIndexOf(':') && host.indexOf(':') >= 0) {
+            host = host.substring(0, host.indexOf(':'));
         }
-
-        @Override
-        public void handlePing(PingS2CPacket packet) {
+        if (host.endsWith(".")) {
+            host = host.substring(0, host.length() - 1);
         }
-
-        @Override
-        public void onDisconnect(Component reason) {
-            if (protocol == WAITING) {
-                protocol = FAILED;
-            }
-        }
+        return host.equals("hypixel.net") || host.endsWith(".hypixel.net");
     }
     *///?}
 }

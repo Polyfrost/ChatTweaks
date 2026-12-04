@@ -212,7 +212,7 @@ public class ChatTweaksConfig extends Config {
     //? if = 1.8.9 {
     /*@Switch(
             title = "Extended Chat Length",
-            description = "Raise the chat limit from 100 to 256 characters in singleplayer and on servers that support 1.11+ clients.",
+            description = "Raise the chat limit from 100 to 256 characters in singleplayer and on Hypixel.",
             subcategory = "QOL"
     )
     public boolean extendedChatLength = true;
