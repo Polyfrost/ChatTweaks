@@ -62,7 +62,6 @@ public final class ChatLengthLimit {
         if (!ChatTweaks.config.extendedChatLength) {
             return ChatUtils.VANILLA_CHAT_LIMIT;
         }
-        // ServerJoinEvent is only a head start; older OneConfig builds or a missed join still get checked here
         if (checkedFor.get() != connection) {
             startCheck(connection);
         }
