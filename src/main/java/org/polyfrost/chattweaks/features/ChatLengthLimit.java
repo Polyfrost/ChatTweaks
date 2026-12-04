@@ -18,6 +18,13 @@ public final class ChatLengthLimit {
     private ChatLengthLimit() {
     }
 
+    public static boolean isActive() {
+        //? if = 1.8.9 {
+        /*return ChatTweaks.config.bypassCommandLimit || ChatTweaks.config.extendedChatLength;
+        *///?} else
+        return ChatTweaks.config.bypassCommandLimit;
+    }
+
     public static int get(boolean command) {
         boolean bypass = ChatTweaks.config.modEnabled && ChatTweaks.config.bypassCommandLimit;
         //? if = 1.8.9 {
