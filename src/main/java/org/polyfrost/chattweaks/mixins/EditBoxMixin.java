@@ -3,6 +3,7 @@ package org.polyfrost.chattweaks.mixins;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.features.ChatLengthLimit;
 import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatInputAccess;
 import org.polyfrost.chattweaks.util.ChatUtils;
@@ -35,7 +36,7 @@ public abstract class EditBoxMixin {
 
     @Unique
     private void chattweaks$updateChatLimit(boolean command) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || !ChatTweaks.config.bypassCommandLimit) {
+        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || !ChatLengthLimit.isActive()) {
             return;
         }
         if (!(ChatCompat.getScreen() instanceof ChatScreen screen)) {
@@ -44,6 +45,6 @@ public abstract class EditBoxMixin {
         if (((ChatInputAccess) screen).chattweaks$getInput() != (Object) this) {
             return;
         }
-        this.maxLength = command ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
+        this.maxLength = ChatLengthLimit.get(command);
     }
 }
