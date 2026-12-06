@@ -23,9 +23,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 //? if >=1.21.8 {
 import net.minecraft.client.renderer.RenderPipelines;
-//?} elif >=1.21.4 {
-/*import net.minecraft.client.renderer.RenderType;
-*///?}
+//?}
 import net.minecraft.client.renderer.texture.DynamicTexture;
 //? if > 1.8.9
 import net.minecraft.network.chat.Component;
@@ -425,9 +423,7 @@ public final class ImagePreview {
             int imageY = y + LINE_HEIGHT;
             //? if >=1.21.8 {
             graphics.blit(RenderPipelines.GUI_TEXTURED, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
-            //?} elif >=1.21.4 {
-            /*graphics.blit(RenderType::guiTextured, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
-            *///?} else {
+            //?} else {
             /*graphics.blit(entry.texture, x, imageY, drawWidth, drawHeight, 0F, 0F, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
             *///?}
             footerY = imageY + drawHeight + GAP;
@@ -503,8 +499,6 @@ public final class ImagePreview {
         TooltipRenderUtil.extractTooltipBackground(graphics, x, y, width, height, null);
         //?} elif >=1.21.8 {
         /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, null);
-        *///?} elif >=1.21.4 {
-        /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, null);
         *///?} elif > 1.8.9 {
         /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400);
         *///?} else {
