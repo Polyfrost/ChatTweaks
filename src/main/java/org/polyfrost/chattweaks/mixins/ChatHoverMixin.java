@@ -317,11 +317,6 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     private void chattweaks$captureChatPose(GuiGraphics graphics, Font font, int ticks, int mouseX, int mouseY, boolean focused, boolean changeCursor, CallbackInfo ci) {
         chattweaks$chatPose.set(graphics.pose());
     }
-    *///?} elif >=1.21.6 {
-    /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", ordinal = 0, remap = false))
-    private void chattweaks$captureChatPose(GuiGraphics graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
-        chattweaks$chatPose.set(graphics.pose());
-    }
     *///?} else {
     /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", ordinal = 0))
     private void chattweaks$captureChatPose(GuiGraphics graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
