@@ -1,3 +1,6 @@
+## Unreleased changes
+- Updated to OneConfig 1.11.0
+
 ## 1.2.5
 - Image previews now only load from trusted hosts, or after holding Ctrl and confirming once, so they can no longer leak your IP
 - Fixed compact chat wrongly merging messages that end in a number
