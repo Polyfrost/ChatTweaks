@@ -21,10 +21,15 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if > 1.8.9
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-//? if >=1.21.8 {
+//? if >=26.4-alpha {
+/*import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+*///?} else {
+//? if >=1.21.8
 import net.minecraft.client.renderer.RenderPipelines;
-//?}
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 //? if > 1.8.9
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -115,6 +120,10 @@ public final class ImagePreview {
         volatile String blockedHost;
         volatile int blockedHop;
         Identifier texture;
+        //? if >=26.4-alpha {
+        /*// ExternalTextureProvider never closes the texture it serves, so discard() does
+        TextureResources resources;
+        *///?}
         int imageWidth = 100;
         int imageHeight = 100;
         String host = "link";
@@ -256,7 +265,9 @@ public final class ImagePreview {
         }
         entry.pending = null;
 
-        //? if >=1.21.5 {
+        //? if >=26.4-alpha {
+        /*entry.resources = TextureResources.from2dImage(() -> "chattweaks/preview", image);
+        *///?} elif >=1.21.5 {
         DynamicTexture dynamicTexture = new DynamicTexture(() -> "chattweaks/preview", image);
         //?} elif > 1.8.9 {
         /*DynamicTexture dynamicTexture = new DynamicTexture(image);
@@ -265,11 +276,16 @@ public final class ImagePreview {
         *///?}
         //? if > 1.8.9 {
         entry.texture = Identifier.fromNamespaceAndPath("chattweaks", "preview_" + (textureCounter++));
+        //? if >=26.4-alpha {
+        /*mc.getTextureManager().registerProvider(entry.texture, new ExternalTextureProvider(entry.resources));
+        *///?} else
         mc.getTextureManager().register(entry.texture, dynamicTexture);
         //?} else
         //entry.texture = mc.getTextureManager().register("chattweaks_preview", dynamicTexture);
         entry.imageWidth = image.getWidth();
         entry.imageHeight = image.getHeight();
+        //? if >=26.4-alpha
+        //image.close();
     }
 
     private static NativeImage decode(byte[] bytes) {
@@ -422,6 +438,7 @@ public final class ImagePreview {
         if (drawHeight > 0) {
             int imageY = y + LINE_HEIGHT;
             //? if >=1.21.8 {
+            //~ if >=26.4-alpha 'RenderPipelines.GUI_TEXTURED' -> 'GuiPipeline.TEXTURED'
             graphics.blit(RenderPipelines.GUI_TEXTURED, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
             //?} else {
             /*graphics.blit(entry.texture, x, imageY, drawWidth, drawHeight, 0F, 0F, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
@@ -516,6 +533,12 @@ public final class ImagePreview {
             Minecraft.getInstance().getTextureManager().release(entry.texture);
             entry.texture = null;
         }
+        //? if >=26.4-alpha {
+        /*if (entry.resources != null) {
+            entry.resources.close();
+            entry.resources = null;
+        }
+        *///?}
     }
 
     private static void request(Preview entry, String url, int hop, @Nullable String approvedHost) {

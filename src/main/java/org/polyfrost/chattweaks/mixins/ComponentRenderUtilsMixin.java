@@ -54,6 +54,7 @@ public class ComponentRenderUtilsMixin {
     private static FormattedText chattweaks$collect(FormattedText message) {
         boolean colors = Minecraft.getInstance().options.chatColors().get();
         ComponentCollector collector = new ComponentCollector();
+        //~ if >=26.4-alpha 'message.visit(' -> 'message.visitWithoutResult('
         message.visit((style, contents) -> {
             collector.append(FormattedText.of(colors ? contents : ChatFormatting.stripFormatting(contents), style));
             return Optional.empty();

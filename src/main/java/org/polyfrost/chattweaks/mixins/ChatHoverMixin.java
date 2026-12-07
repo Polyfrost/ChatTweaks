@@ -308,7 +308,9 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     private final Matrix3x2f chattweaks$chatPose = new Matrix3x2f();
 
     //? if >=26.1 {
+    //~ if >=26.4-alpha 'Font;IIIL' -> 'Font;IL'
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", ordinal = 0, remap = false))
+    //~ if >=26.4-alpha 'ticks, int mouseX, int mouseY, ChatComponent' -> 'ticks, ChatComponent'
     private void chattweaks$captureChatPose(GuiGraphicsExtractor graphics, Font font, int ticks, int mouseX, int mouseY, ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
         chattweaks$chatPose.set(graphics.pose());
     }
