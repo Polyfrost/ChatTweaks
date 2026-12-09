@@ -54,7 +54,7 @@ ChatTweaks does not work together with Chat Patches.
 ## Supported versions
 
 - Minecraft 1.8.9 on Ornithe.
-- Minecraft 1.21.1, 1.21.11, and 26.1-26.3 on Fabric.
+- Minecraft 1.21.1, 1.21.11, 26.1–26.3, and 26.4 on Fabric.
 
 ChatTweaks needs [OneConfig](https://modrinth.com/mod/oneconfig). The Fabric builds also need Fabric API.
 

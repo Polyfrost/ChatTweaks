@@ -46,10 +46,15 @@ public abstract class ChatScreenMixin implements ChatInputAccess {
     *///?} elif <26.1 {
     /*@Inject(method = "render", at = @At("TAIL"))
     private void chattweaks$renderImagePreview(GuiGraphics graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-    *///?} else {
+    *///?} elif <26.4 {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void chattweaks$renderImagePreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
-    //?}
+    //?} else {
+    /*@Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void chattweaks$renderImagePreview(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+    *///?}
         ImagePreview.render(graphics, mouseX, mouseY);
     }
 
