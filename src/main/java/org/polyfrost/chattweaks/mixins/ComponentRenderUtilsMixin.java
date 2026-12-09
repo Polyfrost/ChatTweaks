@@ -55,7 +55,7 @@ public class ComponentRenderUtilsMixin {
         boolean colors = Minecraft.getInstance().options.chatColors().get();
         ComponentCollector collector = new ComponentCollector();
         //~ if >=26.4 'message.visit(' -> 'message.visitWithoutResult('
-        message.visit((style, contents) -> {
+        message.visitWithoutResult((style, contents) -> {
             collector.append(FormattedText.of(colors ? contents : ChatFormatting.stripFormatting(contents), style));
             return Optional.empty();
         }, Style.EMPTY);
