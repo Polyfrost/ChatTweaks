@@ -16,8 +16,8 @@ public class ChatMessageC2SPacketMixin {
         if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled) {
             return original;
         }
-        if (ChatTweaks.config.bypassCommandLimit && ChatUtils.isCommand(message)) {
-            return ChatUtils.COMMAND_LIMIT;
+        if (ChatUtils.isCommand(message)) {
+            return ChatTweaks.config.bypassCommandLimit ? ChatUtils.COMMAND_LIMIT : original;
         }
         return ChatUtils.allowsExtendedChat() ? Math.max(original, ChatUtils.EXTENDED_CHAT_LIMIT) : original;
     }

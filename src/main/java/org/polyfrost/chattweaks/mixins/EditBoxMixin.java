@@ -26,6 +26,8 @@ public abstract class EditBoxMixin {
     private void chattweaks$raiseLimitForInsert(String text, CallbackInfo ci) {
         String value = getValue();
         chattweaks$updateChatLimit(ChatUtils.isCommand(value) || (value.isEmpty() && ChatUtils.isCommand(text)));
+        //? if = 1.8.9
+        //this.maxLength = Math.max(this.maxLength, value.length());
     }
 
     @Inject(method = "setValue", at = @At("HEAD"))
@@ -49,13 +51,14 @@ public abstract class EditBoxMixin {
             return;
         }
         //? if = 1.8.9 {
-        /*if (ChatUtils.allowsExtendedChat()) {
-            this.maxLength = ChatUtils.EXTENDED_CHAT_LIMIT;
-            return;
+        /*boolean extended = ChatUtils.allowsExtendedChat();
+        if (extended || ChatTweaks.config.bypassCommandLimit) {
+            this.maxLength = extended && !command ? ChatUtils.EXTENDED_CHAT_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
         }
-        *///?}
+        *///?} else {
         if (ChatTweaks.config.bypassCommandLimit) {
             this.maxLength = ChatUtils.VANILLA_CHAT_LIMIT;
         }
+        //?}
     }
 }
