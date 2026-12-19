@@ -1,13 +1,18 @@
 package org.polyfrost.chattweaks.util;
 
-//? if = 1.8.9
-//import net.minecraft.ChatFormatting;
+//? if = 1.8.9 {
+/*import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+*///?}
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import org.polyfrost.chattweaks.ChatTweaks;
+//? if = 1.8.9
+//import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -18,6 +23,9 @@ public final class ChatUtils {
     public static final int VANILLA_CHAT_LIMIT = 256;
 
     public static final int COMMAND_LIMIT = 32500;
+
+    //? if = 1.8.9
+    //public static final int EXTENDED_CHAT_LIMIT = 256;
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final int MIN_FUZZY_LENGTH = 3;
@@ -40,6 +48,16 @@ public final class ChatUtils {
         return !message.isEmpty() && message.charAt(0) == '/';
     }
 
+    //? if = 1.8.9 {
+    /*public static boolean allowsExtendedChat() {
+        if (!ChatTweaks.config.extendedChatLength) {
+            return false;
+        }
+        ClientPacketListener listener = Minecraft.getInstance().getConnection();
+        return listener != null && (listener.getConnection().isLocal() || HypixelUtils.isHypixel());
+    }
+
+    *///?}
     public static String normalizeUntrimmed(String message) {
         return WHITESPACE.matcher(message.trim()).replaceAll(" ").trim();
     }
