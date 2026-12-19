@@ -121,6 +121,7 @@ public final class ChatHistoryStorage {
                         out.add(restored(component, entry));
                     }
                 } catch (JsonParseException ignored) {
+                    // skip entries that are no longer valid components
                 }
                 *///?}
             }

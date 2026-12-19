@@ -1,6 +1,8 @@
 package org.polyfrost.chattweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 //? if > 1.8.9 {
@@ -18,7 +20,10 @@ import org.polyfrost.chattweaks.features.MessageDecorator;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.MessageRecorder;
-import org.spongepowered.asm.mixin.*;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -53,12 +58,14 @@ public abstract class ChatComponentMixin implements MessageRecorder {
 
     //? if >=26.1 {
 
-    @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
+    @WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V")
+    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, Operation<Void> original) {
         if (source != GuiMessageSource.SYSTEM_CLIENT) {
             MentionPing.onMessage(component);
         }
-        chattweaks$dropBlank(component, ci);
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, signature, source, tag);
+        }
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("RETURN"))
@@ -67,10 +74,12 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     }
 
     //?} elif > 1.8.9 {
-    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
+    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V")
+    private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, Operation<Void> original) {
         MentionPing.onMessage(component);
-        chattweaks$dropBlank(component, ci);
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, signature, tag);
+        }
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("RETURN"))
@@ -78,13 +87,15 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         CompactChat.settle(this.allMessages);
     }
     *///?} else {
-    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
+    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V")
+    private void chattweaks$onAddMessage(Component component, int id, Operation<Void> original) {
         // a non-zero id replaces an earlier line instead of adding a new message
         if (id == 0) {
             MentionPing.onMessage(component);
         }
-        chattweaks$dropBlank(component, ci);
+        if (!chattweaks$dropsBlank(component)) {
+            original.call(component, id);
+        }
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("RETURN"))
@@ -107,8 +118,13 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         return ChatTweaks.config.modEnabled ? ChatTweaks.config.increaseChatHistoryLimit : original;
     }
 
+    // GuiMessage and its lines are records, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     @Unique
-    private void chattweaks$untrim(GuiMessage message, int index) {
+    //? if >=26.1 || =1.8.9 {
+    private void chattweaks$untrim(GuiMessage message) {
+    //?} else
+    //private void chattweaks$untrim(int index) {
         if (trimmedMessages.isEmpty()) {
             return;
         }
@@ -159,15 +175,11 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     }
 
     @Unique
-    private void chattweaks$dropBlank(Component component, CallbackInfo ci) {
-        if (!ChatTweaks.config.modEnabled || !ChatTweaks.config.removeBlankMessages) {
-            return;
-        }
-        if (ChatUtils.isBlank(component.getString())) {
-            ci.cancel();
-        }
+    private static boolean chattweaks$dropsBlank(Component component) {
+        return ChatTweaks.config.modEnabled && ChatTweaks.config.removeBlankMessages && ChatUtils.isBlank(component.getString());
     }
 
+    //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
     @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"))
     private void chattweaks$restartTimestamps(CallbackInfo ci) {
         MessageDecorator.restart();
@@ -208,6 +220,8 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         return key;
     }
 
+    // GuiMessage is a record, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     @Unique
     private int chattweaks$stack(Component component, @Nullable String key) {
         CompactChat.expect(key, component);
@@ -226,7 +240,8 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         if (dropped < 0) {
             return 1;
         }
-        chattweaks$untrim(found, dropped);
+        //~ if >1.8.9 && <26.1 'untrim(found)' -> 'untrim(dropped)'
+        chattweaks$untrim(found);
         return found.content() instanceof MessageMeta meta ? Math.max(1, meta.chattweaks$getCount()) + 1 : 2;
     }
 }

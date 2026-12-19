@@ -2,13 +2,13 @@ package org.polyfrost.chattweaks.compat;
 
 //? if = 1.8.9 {
 /*import net.minecraft.client.Options;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.player.ChatVisiblity;
 
 public final class OptionsCompat {
     private OptionsCompat() {
     }
 
-    public static OptionInstance<Player.ChatVisibility> chatVisibility(Options options) {
+    public static OptionInstance<ChatVisiblity> chatVisibility(Options options) {
         return new OptionInstance<>(() -> options.chatVisibility, value -> options.chatVisibility = value);
     }
 

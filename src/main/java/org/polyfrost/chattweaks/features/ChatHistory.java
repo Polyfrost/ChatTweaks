@@ -18,6 +18,7 @@ import org.polyfrost.oneconfig.api.event.v1.events.TickEvent;
 *///?}
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.server.IntegratedServer;
@@ -27,7 +28,6 @@ import net.minecraft.network.chat.Style;
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatCompat;
-import org.polyfrost.chattweaks.util.ChatHistoryAccess;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -83,11 +83,11 @@ public final class ChatHistory {
     public static void init() {
         //? if > 1.8.9 {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> onJoin(handler, client));
-        ClientTickEvents.END_CLIENT_TICK.register(ChatHistory::onTick);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> onTick());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> onStopping());
         //?} else {
         /*EventManager.register(ServerJoinEvent.class, () -> onJoin(Minecraft.getInstance().getConnection(), Minecraft.getInstance()));
-        EventManager.register(TickEvent.End.class, () -> onTick(Minecraft.getInstance()));
+        EventManager.register(TickEvent.End.class, ChatHistory::onTick);
         EventManager.register(ShutdownEvent.class, ChatHistory::onStopping);
         *///?}
     }
@@ -103,7 +103,7 @@ public final class ChatHistory {
 
     private static void onJoin(ClientPacketListener handler, Minecraft client) {
         Connection connection = handler.getConnection();
-        boolean reconnected = lastConnection == null || lastConnection.get() != connection;
+        boolean reconnected = lastConnection == null || !lastConnection.refersTo(connection);
         lastConnection = new WeakReference<>(connection);
         pausedKey = null;
 
@@ -120,7 +120,7 @@ public final class ChatHistory {
         activeOps = RegistryOps.create(JsonOps.INSTANCE, handler.registryAccess());
         lastSave = System.currentTimeMillis();
 
-        ChatHistoryAccess chat = (ChatHistoryAccess) ChatCompat.getChat();
+        ChatComponent chat = ChatCompat.getChat();
         boolean alreadyShown = key.equals(loadedKey) && !chat.chattweaks$isEmpty();
         if (alreadyShown && !reconnected) {
             return;
@@ -144,12 +144,12 @@ public final class ChatHistory {
                 if (!key.equals(activeKey)) {
                     return;
                 }
-                ((ChatHistoryAccess) ChatCompat.getChat()).chattweaks$beginSession(entries, clear, sessionTime);
+                ChatCompat.getChat().chattweaks$beginSession(entries, clear, sessionTime);
             });
         });
     }
 
-    private static void onTick(Minecraft client) {
+    private static void onTick() {
         boolean saving = ChatTweaks.config.modEnabled && ChatTweaks.config.saveChatHistory;
         if (activeKey == null) {
             if (pausedKey == null || !saving) {
@@ -202,7 +202,7 @@ public final class ChatHistory {
             return;
         }
         *///?}
-        List<ChatHistoryEntry> entries = ((ChatHistoryAccess) ChatCompat.getChat()).chattweaks$captureHistory();
+        List<ChatHistoryEntry> entries = ChatCompat.getChat().chattweaks$captureHistory();
         WRITING.set(true);
         IO.execute(() -> {
             try {

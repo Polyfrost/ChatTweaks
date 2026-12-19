@@ -70,7 +70,7 @@ public final class ChatCompat {
         return hover instanceof HoverEvent.ShowText st ? st.value() : null;
         //?} else {
         /*//~ if =1.8.9 'getValue(HoverEvent.Action.SHOW_TEXT)' -> 'getValue()'
-        return hover.getAction() == HoverEvent.Action.SHOW_TEXT ? hover.getValue(HoverEvent.Action.SHOW_TEXT) : null;
+        return HoverEvent.Action.SHOW_TEXT.equals(hover.getAction()) ? hover.getValue(HoverEvent.Action.SHOW_TEXT) : null;
         *///?}
     }
 
@@ -105,11 +105,8 @@ public final class ChatCompat {
         Minecraft mc = Minecraft.getInstance();
         //? if >=26.2 {
         mc.gui.setScreen(screen);
-        //?} elif > 1.8.9 {
-        /*mc.setScreen(screen);
-        *///?} else {
-        /*mc.openScreen(screen);
-        *///?}
+        //?} else
+        //mc.setScreen(screen);
     }
 
     public static ChatComponent getChat() {
@@ -128,7 +125,6 @@ public final class ChatCompat {
         }
         mc.execute(() -> {
             if (mc.gui != null) {
-                //~ if =1.8.9 'rescaleChat' -> 'refreshTrimmedMessages'
                 getChat().rescaleChat();
             }
         });

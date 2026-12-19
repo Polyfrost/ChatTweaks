@@ -3,5 +3,7 @@ package org.polyfrost.chattweaks.util;
 import net.minecraft.network.chat.Component;
 
 public interface MessageRecorder {
-    Component chattweaks$record(Component component);
+    default Component chattweaks$record(Component component) {
+        throw new UnsupportedOperationException("Implemented by ChatComponentMixin");
+    }
 }

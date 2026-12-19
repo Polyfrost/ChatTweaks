@@ -1,16 +1,28 @@
 package org.polyfrost.chattweaks.util;
 
 public interface MessageMeta {
-    int chattweaks$getStampWidth();
+    default int chattweaks$getStampWidth() {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
-    void chattweaks$setStampWidth(int width);
+    default void chattweaks$setStampWidth(int width) {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
     // epoch seconds or 0 if the message should be drawn as is
-    long chattweaks$getTime();
+    default long chattweaks$getTime() {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
-    void chattweaks$setTime(long time);
+    default void chattweaks$setTime(long time) {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
-    int chattweaks$getCount();
+    default int chattweaks$getCount() {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 
-    void chattweaks$setCount(int count);
+    default void chattweaks$setCount(int count) {
+        throw new UnsupportedOperationException("Implemented by MutableComponentMixin");
+    }
 }

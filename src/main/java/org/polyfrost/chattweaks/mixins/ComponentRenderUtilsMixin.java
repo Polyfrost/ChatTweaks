@@ -1,6 +1,8 @@
 package org.polyfrost.chattweaks.mixins;
 
 //? if > 1.8.9 {
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.ComponentCollector;
 import net.minecraft.client.Minecraft;
@@ -15,9 +17,6 @@ import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.Spacing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,19 +24,17 @@ import java.util.Optional;
 
 @Mixin(ComponentRenderUtils.class)
 public class ComponentRenderUtilsMixin {
-    @Inject(method = "wrapComponents", at = @At("HEAD"), cancellable = true)
-    private static void chattweaks$indentWrappedLines(FormattedText message, int maxWidth, Font font, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
-        if (!(message instanceof MessageMeta meta)) {
-            return;
+    @WrapMethod(method = "wrapComponents")
+    private static List<FormattedCharSequence> chattweaks$inline$indentWrappedLines(FormattedText message, int maxWidth, Font font, Operation<List<FormattedCharSequence>> original) {
+        int stampWidth = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStampWidth() : 0;
+        if (stampWidth > 0 && stampWidth < maxWidth) {
+            return chattweaks$indent(message, maxWidth, font, stampWidth);
         }
-        int stampWidth = meta.chattweaks$getStampWidth();
-        if (stampWidth <= 0 || !ChatTweaks.config.modEnabled) {
-            return;
-        }
-        if (stampWidth >= maxWidth) {
-            return;
-        }
+        return original.call(message, maxWidth, font);
+    }
 
+    @Unique
+    private static List<FormattedCharSequence> chattweaks$indent(FormattedText message, int maxWidth, Font font, int stampWidth) {
         FormattedCharSequence indent = FormattedCharSequence.forward(Spacing.text(stampWidth), Spacing.style());
         List<FormattedCharSequence> result = new ArrayList<>();
         font.getSplitter().splitLines(chattweaks$collect(message), maxWidth - stampWidth, Style.EMPTY, (text, wrapped) -> {
@@ -47,7 +44,7 @@ public class ComponentRenderUtilsMixin {
         if (result.isEmpty()) {
             result.add(FormattedCharSequence.EMPTY);
         }
-        cir.setReturnValue(result);
+        return result;
     }
 
     @Unique

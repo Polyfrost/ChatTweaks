@@ -1,5 +1,6 @@
 package org.polyfrost.chattweaks.features;
 
+import com.google.common.base.Splitter;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.platform.Window;
 //? if > 1.8.9 {
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 //?} else
 //import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screens.Screen;
 //? if > 1.8.9
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 //? if >=26.4 {
@@ -36,8 +36,6 @@ import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatCompat;
-import org.polyfrost.chattweaks.util.ChatInputAccess;
-import org.polyfrost.chattweaks.util.HoveredUrl;
 //? if = 1.8.9 {
 /*import org.lwjgl.input.Keyboard;
 import org.polyfrost.oneconfig.api.event.v1.EventManager;
@@ -59,7 +57,7 @@ import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ForkJoinPool;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -107,6 +105,7 @@ public final class ImagePreview {
         }
     };
 
+    //? if > 1.8.9
     private static int textureCounter;
     private static boolean controlWasDown;
     private static Preview promptFor;
@@ -146,7 +145,7 @@ public final class ImagePreview {
         boolean controlPressed = controlDown && !controlWasDown;
         controlWasDown = controlDown;
         Minecraft mc = Minecraft.getInstance();
-        String url = ((HoveredUrl) ChatCompat.getChat()).chattweaks$hoveredUrl(mouseX, mouseY);
+        String url = ChatCompat.getChat().chattweaks$hoveredUrl(mouseX, mouseY);
         if (url == null) {
             return;
         }
@@ -190,7 +189,7 @@ public final class ImagePreview {
                 request(entry, value, 0, null);
             } else {
                 final Preview target = entry;
-                CompletableFuture.runAsync(() -> loadFile(target));
+                ForkJoinPool.commonPool().execute(() -> loadFile(target));
             }
         } else if (entry.state == STATE_BLOCKED) {
             if (isTrusted(entry.blockedUrl)) {
@@ -214,11 +213,10 @@ public final class ImagePreview {
             return;
         }
         promptFor = null;
-        Screen previous = ChatCompat.getScreen();
-        if (!(previous instanceof ChatScreen)) {
+        if (!(ChatCompat.getScreen() instanceof ChatScreen previous)) {
             return;
         }
-        String draft = ((ChatInputAccess) previous).chattweaks$getInput().getValue();
+        String draft = previous.input.getValue();
         String title = "Load image from " + entry.blockedHost + "?";
         String message = "This site is not on your trusted list. Loading the image sends your IP address to it, and whoever sent the link may run it." +
                 " If you agree, untrusted images load while you hold " + ChatCompat.controlKeyName() + ". You will not be asked again.";
@@ -243,7 +241,7 @@ public final class ImagePreview {
         //screen.disableButtons(PROMPT_DELAY_TICKS);
     }
 
-    private static void answerPrompt(Preview entry, boolean agreed, Screen previous, String draft) {
+    private static void answerPrompt(Preview entry, boolean agreed, ChatScreen previous, String draft) {
         if (agreed) {
             ChatTweaks.config.imagePreviewWarningAccepted = true;
             ChatTweaks.config.save();
@@ -252,7 +250,7 @@ public final class ImagePreview {
             }
         }
         ChatCompat.setScreen(previous);
-        EditBox input = ((ChatInputAccess) previous).chattweaks$getInput();
+        EditBox input = previous.input;
         input.setValue(draft);
         //? if >=26.3
         previous.setFocused(input);
@@ -275,7 +273,7 @@ public final class ImagePreview {
         /*DynamicTexture dynamicTexture = new DynamicTexture(image.image());
         *///?}
         //? if > 1.8.9 {
-        entry.texture = Identifier.fromNamespaceAndPath("chattweaks", "preview_" + (textureCounter++));
+        entry.texture = Identifier.fromNamespaceAndPath("chattweaks", "preview_" + textureCounter++);
         //? if >=26.4 {
         mc.getTextureManager().registerProvider(entry.texture, new ExternalTextureProvider(entry.resources));
         //?} else
@@ -469,6 +467,7 @@ public final class ImagePreview {
         try {
             name = URLDecoder.decode(name, StandardCharsets.UTF_8);
         } catch (IllegalArgumentException ignored) {
+            // keep the raw name when it isn't valid percent-encoding
         }
         entry.title = name.isEmpty() ? url : name;
     }
@@ -547,7 +546,7 @@ public final class ImagePreview {
             return;
         }
         entry.state = STATE_LOADING;
-        CompletableFuture.runAsync(() -> loadUrl(entry, url, hop, approvedHost));
+        ForkJoinPool.commonPool().execute(() -> loadUrl(entry, url, hop, approvedHost));
     }
 
     private static boolean allowed(String url, @Nullable String approvedHost) {
@@ -573,7 +572,7 @@ public final class ImagePreview {
         if (list == null) {
             return false;
         }
-        for (String trusted : HOST_SEPARATOR.split(list.toLowerCase(Locale.ROOT))) {
+        for (String trusted : Splitter.on(HOST_SEPARATOR).split(list.toLowerCase(Locale.ROOT))) {
             while (trusted.startsWith("*") || trusted.startsWith(".")) {
                 trusted = trusted.substring(1);
             }

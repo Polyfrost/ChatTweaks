@@ -26,7 +26,6 @@ public final class MentionPing {
         }
         Minecraft mc = Minecraft.getInstance();
         ClientPacketListener connection = mc.getConnection();
-        //~ if =1.8.9 'getUser().getName()' -> 'getSession().getUsername()'
         if (!isMention(message, mc.getUser().getName(), word -> connection != null && connection.getPlayerInfo(word) != null)) {
             return;
         }

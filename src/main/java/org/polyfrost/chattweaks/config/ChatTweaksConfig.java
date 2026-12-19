@@ -9,7 +9,7 @@ import org.polyfrost.oneconfig.api.config.v1.annotations.Slider;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Switch;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Text;
 
-public class ChatTweaksConfig extends Config {
+public final class ChatTweaksConfig extends Config {
     public ChatTweaksConfig() {
         super(ChatTweaks.ID + ".json", "/assets/chattweaks/chattweaks_dark.svg", ChatTweaks.NAME, Category.QOL);
 
@@ -131,7 +131,6 @@ public class ChatTweaksConfig extends Config {
     )
     public java.awt.Color compactChatColor = new java.awt.Color(0xAAAAAA);
 
-
     @Switch(
             title = "Chat Timestamps",
             description = "Add timestamps before a message.",
@@ -200,7 +199,6 @@ public class ChatTweaksConfig extends Config {
             subcategory = "Timestamps"
     )
     public boolean secondsOnTimestamps;
-
 
     @Switch(
             title = "Shift Chat",

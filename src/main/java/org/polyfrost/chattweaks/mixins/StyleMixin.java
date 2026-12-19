@@ -1,5 +1,6 @@
 package org.polyfrost.chattweaks.mixins;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -14,8 +15,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Style.class)
 public abstract class StyleMixin {
@@ -25,18 +24,18 @@ public abstract class StyleMixin {
     @Final
     ClickEvent clickEvent;
 
-    @Inject(method = "getHoverEvent", at = @At("RETURN"), cancellable = true)
-    private void chattweaks$safeChatClicks(CallbackInfoReturnable<HoverEvent> cir) {
+    @ModifyReturnValue(method = "getHoverEvent", at = @At("RETURN"))
+    private HoverEvent chattweaks$safeChatClicks(HoverEvent current) {
         if (!ChatTweaks.config.modEnabled || !ChatTweaks.config.safeChatClicks) {
-            return;
+            return current;
         }
         ClickEvent event = this.clickEvent;
         if (event == null) {
-            return;
+            return current;
         }
         String value = ChatCompat.safeClickValue(event);
         if (value == null) {
-            return;
+            return current;
         }
 
         String verb = ChatCompat.isRunCommand(event) ? "Runs " : "Opens ";
@@ -50,17 +49,13 @@ public abstract class StyleMixin {
                 .append(new LiteralText(" on click.").setStyle(new Style().setColor(ChatFormatting.GRAY)));
         *///?}
 
-        HoverEvent current = cir.getReturnValue();
         if (current == null) {
-            cir.setReturnValue(ChatCompat.showText(hint));
-            return;
+            return ChatCompat.showText(hint);
         }
         Component existing = ChatCompat.showTextValue(current);
-        if (existing != null) {
-            if (existing.getString().contains(" on click.")) {
-                return;
-            }
-            cir.setReturnValue(ChatCompat.showText(existing.copy().append("\n").append(hint)));
+        if (existing == null || existing.getString().contains(" on click.")) {
+            return current;
         }
+        return ChatCompat.showText(existing.copy().append("\n").append(hint));
     }
 }

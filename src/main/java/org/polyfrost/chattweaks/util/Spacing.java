@@ -17,6 +17,7 @@ public final class Spacing {
 
     private static final char FIRST = '\uE000';
     private static final int BITS = 8;
+    //? if > 1.8.9
     private static final int MAX_WIDTH = (1 << BITS) - 1;
 
     //? if >=1.21.10 {

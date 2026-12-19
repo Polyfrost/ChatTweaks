@@ -5,9 +5,15 @@ import org.polyfrost.chattweaks.features.ChatHistoryEntry;
 import java.util.List;
 
 public interface ChatHistoryAccess {
-    boolean chattweaks$isEmpty();
+    default boolean chattweaks$isEmpty() {
+        throw new UnsupportedOperationException("Implemented by ChatHistoryMixin");
+    }
 
-    List<ChatHistoryEntry> chattweaks$captureHistory();
+    default List<ChatHistoryEntry> chattweaks$captureHistory() {
+        throw new UnsupportedOperationException("Implemented by ChatHistoryMixin");
+    }
 
-    void chattweaks$beginSession(List<ChatHistoryEntry> restored, boolean clear, long sessionTime);
+    default void chattweaks$beginSession(List<ChatHistoryEntry> restored, boolean clear, long sessionTime) {
+        throw new UnsupportedOperationException("Implemented by ChatHistoryMixin");
+    }
 }

@@ -10,6 +10,7 @@ import org.polyfrost.oneconfig.api.config.v1.Property;
 import org.polyfrost.oneconfig.api.config.v1.Tree;
 import org.polyfrost.oneconfig.api.config.v1.Visualizer;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
@@ -57,7 +58,7 @@ public final class VanillaChatOptions {
     }
 
     private static Property<Boolean> toggle(String id, String title, String description, String subcategory,
-                                            Function<Options, OptionInstance<Boolean>> accessor, boolean broadcast) {
+            Function<Options, OptionInstance<Boolean>> accessor, boolean broadcast) {
         Property<Boolean> property = Properties.functional(
                 () -> {
                     Options options = options();
@@ -76,8 +77,8 @@ public final class VanillaChatOptions {
 
     //? if > 1.8.9 {
     private static Property<Float> slider(String id, String title, String description, String subcategory,
-                                          Function<Options, OptionInstance<Double>> accessor,
-                                          float scale, float min, float max, float step) {
+            Function<Options, OptionInstance<Double>> accessor,
+            float scale, float min, float max, float step) {
         Property<Float> property = Properties.functional(
                 () -> {
                     Options options = options();
@@ -101,21 +102,23 @@ public final class VanillaChatOptions {
     }
     //?}
 
-    private static Property<Integer> dropdown(String id, String title, String description, String[] labels,
-                                              Function<Options, OptionInstance<?>> accessor, boolean broadcast) {
+    private static <E extends Enum<E>> Property<Integer> dropdown(String id, String title, String description, String[] labels,
+            Function<Options, OptionInstance<E>> accessor, boolean broadcast) {
         Property<Integer> property = Properties.functional(
                 () -> {
                     Options options = options();
                     if (options == null) return 0;
-                    Object value = accessor.apply(options).get();
-                    return value instanceof Enum ? ((Enum<?>) value).ordinal() : 0;
+                    E value = accessor.apply(options).get();
+                    return value == null ? 0 : List.of(value.getDeclaringClass().getEnumConstants()).indexOf(value);
                 },
                 index -> {
                     Options options = options();
                     if (options == null || index == null) return;
-                    OptionInstance instance = accessor.apply(options);
-                    Object[] constants = enumConstants(instance.get());
-                    if (constants == null || index < 0 || index >= constants.length) return;
+                    OptionInstance<E> instance = accessor.apply(options);
+                    E value = instance.get();
+                    if (value == null) return;
+                    E[] constants = value.getDeclaringClass().getEnumConstants();
+                    if (index < 0 || index >= constants.length) return;
                     instance.set(constants[index]);
                     flush(broadcast);
                 },
@@ -126,15 +129,8 @@ public final class VanillaChatOptions {
         return property;
     }
 
-    private static Object[] enumConstants(Object value) {
-        if (value == null) return null;
-        Class<?> type = value.getClass();
-        if (!type.isEnum()) type = type.getSuperclass();
-        return type == null ? null : type.getEnumConstants();
-    }
-
     private static <T> Property<T> decorate(Property<T> property, Class<? extends Visualizer> visualizer,
-                                            String title, String description, String subcategory) {
+            String title, String description, String subcategory) {
         property.addMetadata("visualizer", visualizer);
         property.addMetadata("title", title);
         property.addMetadata("description", description);

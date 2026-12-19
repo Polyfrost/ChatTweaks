@@ -55,6 +55,8 @@ public final class CompactChat {
         pendingContent = content;
     }
 
+    // the message vanilla just added counts only if it holds the very component this mod decorated
+    @SuppressWarnings("ReferenceEquality")
     public static void settle(List<GuiMessage> allMessages) {
         String key = pendingKey;
         Component content = pendingContent;
@@ -78,6 +80,8 @@ public final class CompactChat {
         pendingContent = null;
     }
 
+    // GuiMessage is a record, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     public static int drop(List<GuiMessage> allMessages, GuiMessage message) {
         for (int i = 0; i < allMessages.size(); i++) {
             if (allMessages.get(i) == message) {

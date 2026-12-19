@@ -1,10 +1,10 @@
 package org.polyfrost.chattweaks.compat;
 
 //? if = 1.8.9 {
-/*import net.minecraft.client.Minecraft;
+/*import com.mojang.blaze3d.platform.GlStateManager;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiElement;
-import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resources.Identifier;
 
 public final class GuiGraphics extends GuiElement {

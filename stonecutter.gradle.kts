@@ -1,11 +1,14 @@
 plugins {
-    id("dev.kikugie.stonecutter")
+    id("org.polyfrost.mod.root")
 }
 
-stonecutter active "26.4" /* [SC] DO NOT EDIT */
+stonecutter active "26.4-fabric" /* [SC] DO NOT EDIT */
 
-stonecutter handlers {
-    inherit("json5", "json")
+polyfrost {
+    replacements {
+        classTweakerNamed()
+    }
+    format { ratchetFrom = "origin/master" }
 }
 
 stonecutter parameters {
@@ -20,14 +23,5 @@ stonecutter parameters {
             replace("import net.minecraft.client.gui.GuiGraphics", "import org.polyfrost.chattweaks.compat.GuiGraphics")
             replace("import net.minecraft.client.OptionInstance", "import org.polyfrost.chattweaks.compat.OptionInstance")
         }
-
-        string(current.parsed >= "26.1") {
-            replace("classTweaker v2 named", "classTweaker v2 official")
-        }
     }
-}
-
-stonecutter tasks {
-    order("publishModrinth")
-    order("publishCurseforge")
 }

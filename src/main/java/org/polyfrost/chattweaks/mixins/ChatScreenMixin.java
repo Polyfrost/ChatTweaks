@@ -1,5 +1,9 @@
 package org.polyfrost.chattweaks.mixins;
 
+//? if > 1.8.9
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.EditBox;
 //? if <26.1 {
 /*import net.minecraft.client.gui.GuiGraphics;
@@ -9,14 +13,13 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.ImagePreview;
-import org.polyfrost.chattweaks.util.ChatInputAccess;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if >=1.21.10 {
 import net.minecraft.client.input.KeyEvent;
@@ -25,19 +28,14 @@ import net.minecraft.client.input.KeyEvent;
 *///?}
 
 @Mixin(ChatScreen.class)
-public abstract class ChatScreenMixin implements ChatInputAccess {
+public abstract class ChatScreenMixin {
     @Shadow
-    protected EditBox input;
+    public EditBox input;
 
     //? if > 1.8.9 {
     @Shadow
     public abstract void handleChatInput(String msg, boolean addToRecent);
     //?}
-
-    @Override
-    public EditBox chattweaks$getInput() {
-        return this.input;
-    }
 
     //? if = 1.8.9 {
     /*@Inject(method = "render", at = @At("TAIL"))
@@ -59,48 +57,56 @@ public abstract class ChatScreenMixin implements ChatInputAccess {
     }
 
     //? if > 1.8.9 {
-    @Inject(method = "normalizeChatMessage", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$keepLongCommands(String message, CallbackInfoReturnable<String> cir) {
+    @ModifyReturnValue(method = "normalizeChatMessage", at = @At("RETURN"))
+    private String chattweaks$keepLongCommands(String normalized, String message) {
         if (!ChatTweaks.config.modEnabled || !ChatTweaks.config.bypassCommandLimit) {
-            return;
+            return normalized;
         }
-        String normalized = ChatUtils.normalizeUntrimmed(message);
-        if (ChatUtils.isCommand(normalized) && normalized.length() > ChatUtils.VANILLA_CHAT_LIMIT) {
-            cir.setReturnValue(normalized);
-        }
+        String untrimmed = ChatUtils.normalizeUntrimmed(message);
+        return ChatUtils.isCommand(untrimmed) && untrimmed.length() > ChatUtils.VANILLA_CHAT_LIMIT ? untrimmed : normalized;
     }
     //?}
 
     //? if = 1.8.9 {
-    /*@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$shiftChat(char chr, int keyCode, CallbackInfo ci) {
+    /*@WrapMethod(method = "keyPressed")
+    private void chattweaks$shiftChat(char chr, int keyCode, Operation<Void> original) {
         if (ChatTweaks.config.modEnabled && ChatTweaks.config.shiftChat && Screen.hasShiftDown() && (keyCode == 28 || keyCode == 156)) {
             String message = input.getValue().trim();
             if (!message.isEmpty()) {
                 ((Screen) (Object) this).sendChatMessage(message);
             }
             input.setValue("");
-            ci.cancel();
+            return;
         }
+        original.call(chr, keyCode);
     }
     *///?} elif >=1.21.10 {
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$shiftChat(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        boolean shiftDown = event.hasShiftDown();
-        boolean enter = event.isConfirmation();
-    //?} else {
-    /*@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$shiftChat(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
-        boolean shiftDown = Screen.hasShiftDown();
-        boolean enter = keyCode == 257 || keyCode == 335;
-    *///?}
-    //? if > 1.8.9 {
-
-        if (ChatTweaks.config.modEnabled && ChatTweaks.config.shiftChat && shiftDown && enter) {
-            handleChatInput(input.getValue(), true);
-            input.setValue("");
-            cir.setReturnValue(true);
+    @WrapMethod(method = "keyPressed")
+    private boolean chattweaks$shiftChat(KeyEvent event, Operation<Boolean> original) {
+        if (chattweaks$sendKeepingChat(event.hasShiftDown() && event.isConfirmation())) {
+            return true;
         }
+        return original.call(event);
+    }
+    //?} else {
+    /*@WrapMethod(method = "keyPressed")
+    private boolean chattweaks$shiftChat(int keyCode, int scanCode, int modifiers, Operation<Boolean> original) {
+        if (chattweaks$sendKeepingChat(Screen.hasShiftDown() && (keyCode == 257 || keyCode == 335))) {
+            return true;
+        }
+        return original.call(keyCode, scanCode, modifiers);
+    }
+    *///?}
+
+    //? if > 1.8.9 {
+    @Unique
+    private boolean chattweaks$sendKeepingChat(boolean shiftEnter) {
+        if (!shiftEnter || !ChatTweaks.config.modEnabled || !ChatTweaks.config.shiftChat) {
+            return false;
+        }
+        handleChatInput(input.getValue(), true);
+        input.setValue("");
+        return true;
     }
     //?}
 }

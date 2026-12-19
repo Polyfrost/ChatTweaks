@@ -4,5 +4,7 @@ import org.jetbrains.annotations.Nullable;
 
 public interface HoveredUrl {
     @Nullable
-    String chattweaks$hoveredUrl(double mouseX, double mouseY);
+    default String chattweaks$hoveredUrl(double mouseX, double mouseY) {
+        throw new UnsupportedOperationException("Implemented by ChatHoverMixin");
+    }
 }

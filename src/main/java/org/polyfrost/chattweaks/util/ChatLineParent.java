@@ -4,8 +4,12 @@ package org.polyfrost.chattweaks.util;
 /*import net.minecraft.network.chat.Component;
 
 public interface ChatLineParent {
-    Component chattweaks$getParent();
+    default Component chattweaks$getParent() {
+        throw new UnsupportedOperationException("Implemented by GuiMessageMixin");
+    }
 
-    void chattweaks$setParent(Component parent);
+    default void chattweaks$setParent(Component parent) {
+        throw new UnsupportedOperationException("Implemented by GuiMessageMixin");
+    }
 }
 *///?}
