@@ -85,11 +85,8 @@ public final class ChatCompat {
     public static boolean isControlDown() {
         //? if >=1.21.10 {
         return Minecraft.getInstance().hasControlDown();
-        //?} elif > 1.8.9 {
-        /*return Screen.hasControlDown();
-        *///?} else {
-        /*return Screen.isControlDown();
-        *///?}
+        //?} else
+        //return Screen.hasControlDown();
     }
 
     public static String controlKeyName() {

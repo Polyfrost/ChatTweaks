@@ -52,7 +52,7 @@ public class GuiMixin {
         }
     }
 
-    @WrapWithCondition(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;clear()V"))
+    @WrapWithCondition(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;clearMessages()V"))
     private boolean chattweaks$clearChatHistory(ChatComponent instance) {
         return !ChatTweaks.config.modEnabled || !ChatTweaks.config.dontClearChatHistory;
     }

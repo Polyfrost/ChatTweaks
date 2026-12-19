@@ -15,10 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?}
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
-//? if > 1.8.9 {
 import net.minecraft.client.gui.screens.ConfirmScreen;
-//?} else
-//import net.minecraft.client.gui.screen.ConfirmScreen;
 //? if > 1.8.9
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 //? if >=26.4 {
@@ -235,10 +232,7 @@ public final class ImagePreview {
         };
         *///?}
         ChatCompat.setScreen(screen);
-        //? if > 1.8.9 {
         screen.setDelay(PROMPT_DELAY_TICKS);
-        //?} else
-        //screen.disableButtons(PROMPT_DELAY_TICKS);
     }
 
     private static void answerPrompt(Preview entry, boolean agreed, ChatScreen previous, String draft) {

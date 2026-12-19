@@ -50,11 +50,7 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
     protected abstract void refreshTrimmedMessages();
 
     // vanilla empties the chat without the mod's say when it is off or told not to keep it
-    //? if > 1.8.9 {
     @Inject(method = "clearMessages", at = @At("HEAD"))
-    //?} else {
-    /*@Inject(method = "clear", at = @At("HEAD"))
-    *///?}
     private void chattweaks$forgetCleared(CallbackInfo ci) {
         chattweaks$markers.clear();
         chattweaks$sessions.clear();
