@@ -202,12 +202,23 @@ public class ChatTweaksConfig extends Config {
     )
     public boolean shiftChat;
 
+    //? if > 1.8.9 {
     @Switch(
             title = "Bypass Command Length Limit",
             description = "Let commands go past the 256 character limit vanilla puts on chat.",
             subcategory = "Commands"
     )
     public boolean bypassCommandLimit = true;
+    //?}
+
+    //? if = 1.8.9 {
+    /*@Switch(
+            title = "Extended Chat Length",
+            description = "Raise the chat and command limit from 100 to 256 characters in singleplayer and on Hypixel.",
+            subcategory = "QOL"
+    )
+    public boolean extendedChatLength = true;
+    *///?}
 
     //? if > 1.8.9 {
     @Switch(
