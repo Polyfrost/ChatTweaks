@@ -46,18 +46,11 @@ public abstract class EditBoxMixin {
         if (((ChatInputAccess) screen).chattweaks$getInput() != (Object) this) {
             return;
         }
-        if (command && ChatTweaks.config.bypassCommandLimit) {
-            this.maxLength = ChatUtils.COMMAND_LIMIT;
-            return;
-        }
         //? if = 1.8.9 {
-        /*boolean extended = ChatUtils.allowsExtendedChat();
-        if (extended || ChatTweaks.config.bypassCommandLimit) {
-            this.maxLength = extended && !command ? ChatUtils.EXTENDED_CHAT_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
-        }
+        /*this.maxLength = ChatUtils.chatLimit();
         *///?} else {
         if (ChatTweaks.config.bypassCommandLimit) {
-            this.maxLength = ChatUtils.VANILLA_CHAT_LIMIT;
+            this.maxLength = command ? ChatUtils.COMMAND_LIMIT : ChatUtils.VANILLA_CHAT_LIMIT;
         }
         //?}
     }

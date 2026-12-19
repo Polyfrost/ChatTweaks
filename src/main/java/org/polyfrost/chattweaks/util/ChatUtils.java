@@ -49,12 +49,11 @@ public final class ChatUtils {
     }
 
     //? if = 1.8.9 {
-    /*public static boolean allowsExtendedChat() {
-        if (!ChatTweaks.config.extendedChatLength) {
-            return false;
-        }
+    /*public static int chatLimit() {
         ClientPacketListener listener = Minecraft.getInstance().getConnection();
-        return listener != null && (listener.getConnection().isLocal() || HypixelUtils.isHypixel());
+        boolean extended = ChatTweaks.config.extendedChatLength && listener != null
+                && (listener.getConnection().isLocal() || HypixelUtils.isHypixel());
+        return extended ? EXTENDED_CHAT_LIMIT : VANILLA_CHAT_LIMIT;
     }
 
     *///?}
