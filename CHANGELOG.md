@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed Chatting chat tabs hiding messages that have a timestamp or stack counter (needs a matching Chatting update)
+
 ## 1.2.6
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2

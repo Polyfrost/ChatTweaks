@@ -21,6 +21,7 @@ import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.CompactChat;
 import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatUtils;
+import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.Spacing;
 import org.polyfrost.chattweaks.util.TimestampWidths;
 import org.spongepowered.asm.mixin.*;
@@ -206,6 +207,10 @@ public abstract class ChatComponentMixin {
         Component result = chattweaks$applyTimestamp(component, raw);
         result = chattweaks$applyCompact(result, key);
         TimestampWidths.put(result, chattweaks$stampWidth);
+        if (result != component && result instanceof MessageMeta meta) {
+            Component source = component instanceof MessageMeta inner ? inner.chattweaks$getSource() : null;
+            meta.chattweaks$setSource(source != null ? source : component);
+        }
         return result;
     }
 
