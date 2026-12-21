@@ -1,3 +1,6 @@
+## Unreleased changes
+- Fixed FPS drops when changing chat settings with a long chat history
+
 ## 1.2.6
 - Added support for Minecraft 26.4
 - Updated to OneConfig 1.11.2
