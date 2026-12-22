@@ -26,7 +26,7 @@ import net.minecraft.client.gui.GuiGraphics;
 *///?}
 //? if > 1.8.9 && <1.21.6
 //import org.joml.Matrix4f;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.util.HoveredUrl;
 import org.polyfrost.chattweaks.util.Spacing;
 //? if > 1.8.9 {
@@ -297,8 +297,12 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     *///?}
 
     @Unique
-    //~ if =1.8.9 'GuiMessage.Line' -> 'GuiMessage'
-    private GuiMessage.Line chattweaks$cachedLine;
+    //? if > 1.8.9 {
+    private GuiMessage.@Nullable Line chattweaks$cachedLine;
+    //?} else {
+    /*@Nullable
+    private GuiMessage chattweaks$cachedLine;
+    *///?}
 
     @Unique
     @Nullable
@@ -330,6 +334,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     //?}
 
     @Unique
+    @Nullable
     private String chattweaks$message(int index) {
         //? if >=26.1 {
         GuiMessage message = trimmedMessages.get(index).parent();

@@ -9,6 +9,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 //? if = 1.8.9
 //import net.minecraft.text.LiteralText;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatCompat;
 import org.spongepowered.asm.mixin.Final;
@@ -25,7 +26,8 @@ public abstract class StyleMixin {
     ClickEvent clickEvent;
 
     @ModifyReturnValue(method = "getHoverEvent", at = @At("RETURN"))
-    private HoverEvent chattweaks$safeChatClicks(HoverEvent current) {
+    @Nullable
+    private HoverEvent chattweaks$safeChatClicks(@Nullable HoverEvent current) {
         if (!ChatTweaks.config.modEnabled || !ChatTweaks.config.safeChatClicks) {
             return current;
         }
