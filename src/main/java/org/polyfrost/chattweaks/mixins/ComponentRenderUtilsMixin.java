@@ -1,8 +1,6 @@
 package org.polyfrost.chattweaks.mixins;
 
 //? if > 1.8.9 {
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.ComponentCollector;
 import net.minecraft.client.Minecraft;
@@ -17,6 +15,9 @@ import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.Spacing;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,13 +25,12 @@ import java.util.Optional;
 
 @Mixin(ComponentRenderUtils.class)
 public class ComponentRenderUtilsMixin {
-    @WrapMethod(method = "wrapComponents")
-    private static List<FormattedCharSequence> chattweaks$inline$indentWrappedLines(FormattedText message, int maxWidth, Font font, Operation<List<FormattedCharSequence>> original) {
+    @Inject(method = "wrapComponents", at = @At("HEAD"), cancellable = true)
+    private static void chattweaks$indentWrappedLines(FormattedText message, int maxWidth, Font font, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
         int stampWidth = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStampWidth() : 0;
         if (stampWidth > 0 && stampWidth < maxWidth) {
-            return chattweaks$indent(message, maxWidth, font, stampWidth);
+            cir.setReturnValue(chattweaks$indent(message, maxWidth, font, stampWidth));
         }
-        return original.call(message, maxWidth, font);
     }
 
     @Unique

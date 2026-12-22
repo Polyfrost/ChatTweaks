@@ -2,8 +2,6 @@ package org.polyfrost.chattweaks.mixins;
 
 //? if > 1.8.9
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.EditBox;
 //? if <26.1 {
 /*import net.minecraft.client.gui.GuiGraphics;
@@ -20,6 +18,8 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//? if > 1.8.9
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 //? if >=1.21.10 {
 import net.minecraft.client.input.KeyEvent;
@@ -68,33 +68,33 @@ public abstract class ChatScreenMixin {
     //?}
 
     //? if = 1.8.9 {
-    /*@WrapMethod(method = "keyPressed")
-    private void chattweaks$shiftChat(char chr, int keyCode, Operation<Void> original) {
+    /*// a later order lets other mods' search boxes take the key first
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, order = 1100)
+    private void chattweaks$shiftChat(char chr, int keyCode, CallbackInfo ci) {
         if (ChatTweaks.config.modEnabled && ChatTweaks.config.shiftChat && Screen.hasShiftDown() && (keyCode == 28 || keyCode == 156)) {
             String message = input.getValue().trim();
             if (!message.isEmpty()) {
                 ((Screen) (Object) this).sendChatMessage(message);
             }
             input.setValue("");
-            return;
+            ci.cancel();
         }
-        original.call(chr, keyCode);
     }
     *///?} elif >=1.21.10 {
-    @WrapMethod(method = "keyPressed")
-    private boolean chattweaks$shiftChat(KeyEvent event, Operation<Boolean> original) {
+    // a later order lets other mods' search boxes take the key first
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, order = 1100)
+    private void chattweaks$shiftChat(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
         if (chattweaks$sendKeepingChat(event.hasShiftDown() && event.isConfirmation())) {
-            return true;
+            cir.setReturnValue(true);
         }
-        return original.call(event);
     }
     //?} else {
-    /*@WrapMethod(method = "keyPressed")
-    private boolean chattweaks$shiftChat(int keyCode, int scanCode, int modifiers, Operation<Boolean> original) {
+    /*// a later order lets other mods' search boxes take the key first
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, order = 1100)
+    private void chattweaks$shiftChat(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
         if (chattweaks$sendKeepingChat(Screen.hasShiftDown() && (keyCode == 257 || keyCode == 335))) {
-            return true;
+            cir.setReturnValue(true);
         }
-        return original.call(keyCode, scanCode, modifiers);
     }
     *///?}
 

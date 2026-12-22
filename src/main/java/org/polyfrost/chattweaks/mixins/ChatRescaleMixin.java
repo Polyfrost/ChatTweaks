@@ -1,7 +1,5 @@
 package org.polyfrost.chattweaks.mixins;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.RingList;
@@ -100,14 +98,15 @@ public abstract class ChatRescaleMixin {
         chattweaks$partlyWrapped = false;
     }
 
-    @WrapMethod(method = "rescaleChat")
-    private void chattweaks$deferUnfocusedRescale(Operation<Void> original) {
+    // cancels before other mods' hooks: those that already ran at HEAD, such as Chatting's, would never reach RETURN
+    @Inject(method = "rescaleChat", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$deferUnfocusedRescale(CallbackInfo ci) {
         if (chattweaks$internalRefresh || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
-            original.call();
             return;
         }
         this.resetChatScroll();
         chattweaks$dirty = true;
+        ci.cancel();
     }
 
     //? if > 1.8.9 {

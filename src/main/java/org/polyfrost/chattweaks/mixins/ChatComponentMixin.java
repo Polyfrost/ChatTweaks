@@ -1,8 +1,6 @@
 package org.polyfrost.chattweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 //? if > 1.8.9 {
@@ -58,13 +56,13 @@ public abstract class ChatComponentMixin implements MessageRecorder {
 
     //? if >=26.1 {
 
-    @WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V")
-    private void chattweaks$onAddMessage(Component component, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, Operation<Void> original) {
+    @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$onAddMessage(Component component, @Nullable MessageSignature signature, GuiMessageSource source, @Nullable GuiMessageTag tag, CallbackInfo ci) {
         if (source != GuiMessageSource.SYSTEM_CLIENT) {
             MentionPing.onMessage(component);
         }
-        if (!chattweaks$dropsBlank(component)) {
-            original.call(component, signature, source, tag);
+        if (chattweaks$dropsBlank(component)) {
+            ci.cancel();
         }
     }
 
@@ -74,11 +72,11 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     }
 
     //?} elif > 1.8.9 {
-    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V")
-    private void chattweaks$onAddMessage(Component component, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag, Operation<Void> original) {
+    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$onAddMessage(Component component, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag, CallbackInfo ci) {
         MentionPing.onMessage(component);
-        if (!chattweaks$dropsBlank(component)) {
-            original.call(component, signature, tag);
+        if (chattweaks$dropsBlank(component)) {
+            ci.cancel();
         }
     }
 
@@ -87,14 +85,14 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         CompactChat.settle(this.allMessages);
     }
     *///?} else {
-    /*@WrapMethod(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V")
-    private void chattweaks$onAddMessage(Component component, int id, Operation<Void> original) {
+    /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
         // a non-zero id replaces an earlier line instead of adding a new message
         if (id == 0) {
             MentionPing.onMessage(component);
         }
-        if (!chattweaks$dropsBlank(component)) {
-            original.call(component, id);
+        if (chattweaks$dropsBlank(component)) {
+            ci.cancel();
         }
     }
 
