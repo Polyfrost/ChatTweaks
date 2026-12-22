@@ -27,8 +27,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?} else {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.ChatVisiblity;
 *///?}
 
@@ -120,7 +120,7 @@ public abstract class ChatRescaleMixin {
     @Unique
     //?} else {
     /*@WrapWithCondition(method = "addMessage(Lnet/minecraft/network/chat/Component;IIZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;removeMessage(I)V"))
-    private boolean chattweaks$keepWrappedMessage(ChatComponent instance, int id, @Local(argsOnly = true) boolean refreshing) {
+    private boolean chattweaks$keepWrappedMessage(ChatComponent instance, int id, Component message, int messageId, int ticks, boolean refreshing) {
         return !refreshing;
     }
 
