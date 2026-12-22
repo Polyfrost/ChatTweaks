@@ -22,7 +22,9 @@
     "GuiMixin",
     //? if > 1.8.9
     "LiteralCommandNodeMixin",
+    "MessageLinesMixin",
     "MutableComponentMixin",
+    "RecordMessageMixin",
     "ScreenMixin",
     "StyleMixin"
   ],

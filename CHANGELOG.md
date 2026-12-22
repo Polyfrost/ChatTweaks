@@ -1,4 +1,6 @@
 ## Unreleased changes
+- Fixed Chatting's party, guild and PM tabs hiding messages that have a timestamp or stack counter
+- Changing timestamp and counter settings now updates messages already in chat
 - Fixed FPS drops when changing chat settings with a long chat history
 
 ## 1.2.6

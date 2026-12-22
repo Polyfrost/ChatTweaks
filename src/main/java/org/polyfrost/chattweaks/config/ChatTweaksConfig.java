@@ -1,6 +1,7 @@
 package org.polyfrost.chattweaks.config;
 
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown;
@@ -21,6 +22,11 @@ public class ChatTweaksConfig extends Config {
         if (tree != null) {
             disableAllUnless("modEnabled");
             VanillaChatOptions.attach(tree);
+        }
+        for (String option : new String[]{"modEnabled", "timestamps", "timestampsFormat", "timestampsStyle", "timestampsBrackets",
+                "timestampsLeftBracket", "timestampsRightBracket", "timestampsColor", "onlyNewTimestamps", "secondsOnTimestamps",
+                "compactChatFormat", "compactChatColor"}) {
+            addCallback(option, ChatCompat::rescaleChat);
         }
         hideIf("timestampsLeftBracket", () -> timestampsBrackets != 5);
         hideIf("timestampsRightBracket", () -> timestampsBrackets != 5);

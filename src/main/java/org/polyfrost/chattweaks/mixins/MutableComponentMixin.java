@@ -11,6 +11,12 @@ public class MutableComponentMixin implements MessageMeta {
     @Unique
     private int chattweaks$stampWidth;
 
+    @Unique
+    private long chattweaks$time;
+
+    @Unique
+    private int chattweaks$count;
+
     @Override
     public int chattweaks$getStampWidth() {
         return chattweaks$stampWidth;
@@ -19,5 +25,25 @@ public class MutableComponentMixin implements MessageMeta {
     @Override
     public void chattweaks$setStampWidth(int width) {
         this.chattweaks$stampWidth = width;
+    }
+
+    @Override
+    public long chattweaks$getTime() {
+        return chattweaks$time;
+    }
+
+    @Override
+    public void chattweaks$setTime(long time) {
+        this.chattweaks$time = time;
+    }
+
+    @Override
+    public int chattweaks$getCount() {
+        return chattweaks$count;
+    }
+
+    @Override
+    public void chattweaks$setCount(int count) {
+        this.chattweaks$count = count;
     }
 }
