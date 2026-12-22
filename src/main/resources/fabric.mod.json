@@ -30,6 +30,7 @@
   "depends": {
     "minecraft": "${minecraft_version_range}",
     "fabricloader": ">=${loader_version}",
+    "fabric-language-kotlin": "*",
     "oneconfigv1": ">=${oneconfig_version}"
   },
   "breaks": {
