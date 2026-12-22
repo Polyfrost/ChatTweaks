@@ -14,7 +14,9 @@ import org.polyfrost.chattweaks.ChatTweaks;
 //? if = 1.8.9
 //import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
 
+import java.time.Instant;
 import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
@@ -223,7 +225,7 @@ public final class ChatUtils {
     }
 
     public static String compactKey(String raw) {
-        String clean = Spacing.strip(cleanColor(raw));
+        String clean = cleanColor(raw);
         return TIMESTAMP.matcher(clean).replaceAll("").trim();
     }
 
@@ -277,13 +279,12 @@ public final class ChatUtils {
     }
 
     *///?}
-    public static String getCurrentTime() {
+    public static String formatTime(long second) {
         String pattern = ChatTweaks.config.timestampsFormat == 1 ? "HH:mm" : "hh:mm a";
         if (ChatTweaks.config.secondsOnTimestamps) {
             pattern = ChatTweaks.config.timestampsFormat == 1 ? "HH:mm:ss" : "hh:mm:ss a";
         }
 
-        long second = System.currentTimeMillis() / 1000L;
         if (second == timeCacheSecond && pattern.equals(timeCachePattern)) {
             return timeCache;
         }
@@ -294,7 +295,7 @@ public final class ChatUtils {
 
         timeCacheSecond = second;
         timeCachePattern = pattern;
-        timeCache = LocalTime.now().format(formatter);
+        timeCache = LocalTime.ofInstant(Instant.ofEpochSecond(second), ZoneId.systemDefault()).format(formatter);
         return timeCache;
     }
 

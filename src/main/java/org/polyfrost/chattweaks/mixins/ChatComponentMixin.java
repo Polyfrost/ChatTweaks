@@ -1,28 +1,22 @@
 package org.polyfrost.chattweaks.mixins;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 //? if > 1.8.9 {
 import net.minecraft.network.chat.MessageSignature;
-import net.minecraft.network.chat.TextColor;
 //?} else {
 /*import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.text.LiteralText;
 import org.polyfrost.chattweaks.util.ChatLineParent;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.CompactChat;
-import org.polyfrost.chattweaks.util.ChatCompat;
+import org.polyfrost.chattweaks.features.MessageDecorator;
 import org.polyfrost.chattweaks.util.ChatUtils;
-import org.polyfrost.chattweaks.util.Spacing;
-import org.polyfrost.chattweaks.util.TimestampWidths;
+import org.polyfrost.chattweaks.util.MessageMeta;
+import org.polyfrost.chattweaks.util.MessageRecorder;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -42,22 +36,7 @@ import net.minecraft.client.GuiMessageTag;
 *///?}
 
 @Mixin(ChatComponent.class)
-public abstract class ChatComponentMixin {
-
-    @Unique
-    private static String chattweaks$lastStamp = "";
-    @Unique
-    private static int chattweaks$stampWidth = 0;
-
-    @Unique
-    private static String chattweaks$widthStamp = null;
-    @Unique
-    private static int chattweaks$widthValue = 0;
-
-    @Unique
-    private static int chattweaks$styleRgb = -1;
-    @Unique
-    private static Style chattweaks$style = null;
+public abstract class ChatComponentMixin implements MessageRecorder {
 
     @Shadow
     @Final
@@ -78,11 +57,6 @@ public abstract class ChatComponentMixin {
         chattweaks$dropBlank(component, ci);
     }
 
-    @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), argsOnly = true)
-    private Component chattweaks$decorateMessage(Component component) {
-        return chattweaks$decorate(component);
-    }
-
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("RETURN"))
     private void chattweaks$afterAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
         CompactChat.settle(this.allMessages);
@@ -94,11 +68,6 @@ public abstract class ChatComponentMixin {
         chattweaks$dropBlank(component, ci);
     }
 
-    @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
-    private Component chattweaks$decorateMessage(Component component) {
-        return chattweaks$decorate(component);
-    }
-
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("RETURN"))
     private void chattweaks$afterAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
         CompactChat.settle(this.allMessages);
@@ -107,11 +76,6 @@ public abstract class ChatComponentMixin {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
         chattweaks$dropBlank(component, ci);
-    }
-
-    @ModifyVariable(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), argsOnly = true)
-    private Component chattweaks$decorateMessage(Component component) {
-        return chattweaks$decorate(component);
     }
 
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("RETURN"))
@@ -195,18 +159,28 @@ public abstract class ChatComponentMixin {
         }
     }
 
-    @Unique
-    private Component chattweaks$decorate(Component component) {
+    @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"))
+    private void chattweaks$restartTimestamps(CallbackInfo ci) {
+        MessageDecorator.restart();
+    }
+
+    @Override
+    public Component chattweaks$record(Component component) {
         if (!ChatTweaks.config.modEnabled) {
             return component;
         }
-        chattweaks$stampWidth = 0;
         String raw = component.getString();
-        String key = chattweaks$compactKey(component, raw);
-        Component result = chattweaks$applyTimestamp(component, raw);
-        result = chattweaks$applyCompact(result, key);
-        TimestampWidths.put(result, chattweaks$stampWidth);
-        return result;
+        if (ChatUtils.isBlank(raw)) {
+            CompactChat.expect(null, null);
+            return component;
+        }
+        // another mod can send the same instance twice and each message needs its own time and count
+        Component message = component instanceof MessageMeta meta && meta.chattweaks$getTime() != 0L ? component.copy() : component;
+        if (message instanceof MessageMeta meta) {
+            meta.chattweaks$setTime(System.currentTimeMillis() / 1000L);
+            meta.chattweaks$setCount(chattweaks$stack(message, chattweaks$compactKey(message, raw)));
+        }
+        return message;
     }
 
     @Unique
@@ -226,118 +200,24 @@ public abstract class ChatComponentMixin {
     }
 
     @Unique
-    private Component chattweaks$applyTimestamp(Component component, String raw) {
-        if (!ChatTweaks.config.timestamps) {
-            return component;
-        }
-        if (ChatUtils.isBlank(raw)) {
-            return component;
-        }
-        String time = ChatUtils.getCurrentTime();
-
-        if (ChatTweaks.config.timestampsStyle == 0) {
-            String stamp = ChatUtils.formatTimestamp(time) + " ";
-            if (ChatTweaks.config.onlyNewTimestamps) {
-                if (stamp.equals(chattweaks$lastStamp)) {
-                    chattweaks$stampWidth = chattweaks$measure(stamp);
-                    //~ if =1.8.9 'Component.empty()' -> 'new LiteralText("")'
-                    return Component.empty()
-                            .append(Spacing.of(chattweaks$stampWidth))
-                            .append(component);
-                }
-                chattweaks$lastStamp = stamp;
-            }
-            chattweaks$stampWidth = chattweaks$measure(stamp);
-            //? if > 1.8.9 {
-            return Component.empty()
-                    .append(Component.literal(stamp).withStyle(chattweaks$timestampStyle()))
-                    .append(component);
-            //?} else {
-            /*return new LiteralText("")
-                    .append(new LiteralText(stamp).setStyle(chattweaks$timestampStyle()))
-                    .append(component);
-            *///?}
-        }
-
-        //? if > 1.8.9 {
-        MutableComponent copy = component.copy();
-        Style style = copy.getStyle();
-        MutableComponent hoverText = Component.literal("Sent at " + time).withStyle(chattweaks$timestampStyle());
-        Component existing = ChatCompat.showTextValue(style.getHoverEvent());
-        if (existing != null) {
-            hoverText = existing.copy().append("\n").append(hoverText);
-        }
-        return copy.setStyle(style.withHoverEvent(ChatCompat.showText(hoverText)));
-        //?} else {
-        /*Component copy = component.copy();
-        Component hoverText = new LiteralText("Sent at " + time).setStyle(chattweaks$timestampStyle());
-        Component existing = ChatCompat.showTextValue(copy.getStyle().getHoverEvent());
-        if (existing != null) {
-            hoverText = existing.copy().append("\n").append(hoverText);
-        }
-        copy.getStyle().setHoverEvent(ChatCompat.showText(hoverText));
-        return copy;
-        *///?}
-    }
-
-    @Unique
-    private static int chattweaks$measure(String stamp) {
-        if (!stamp.equals(chattweaks$widthStamp)) {
-            chattweaks$widthStamp = stamp;
-            chattweaks$widthValue = Minecraft.getInstance().font.width(stamp);
-        }
-        return chattweaks$widthValue;
-    }
-
-    @Unique
-    private static Style chattweaks$timestampStyle() {
-        int rgb = ChatTweaks.config.timestampsColor.getRGB() & 0xFFFFFF;
-        //? if > 1.8.9 {
-        if (rgb != chattweaks$styleRgb || chattweaks$style == null) {
-            chattweaks$styleRgb = rgb;
-            chattweaks$style = Style.EMPTY.withColor(TextColor.fromRgb(rgb));
-        }
-        return chattweaks$style;
-        //?} else {
-        /*return new Style().setColor(ChatUtils.nearestFormatting(rgb));
-        *///?}
-    }
-
-    @Unique
-    private Component chattweaks$applyCompact(Component component, @Nullable String key) {
+    private int chattweaks$stack(Component component, @Nullable String key) {
+        CompactChat.expect(key, component);
         if (key == null) {
-            CompactChat.expect(null, null, 1);
-            return component;
+            return 1;
         }
 
-        long now = System.currentTimeMillis();
-        long window = ChatTweaks.config.compactChatTime * 1000L;
-        GuiMessage found = CompactChat.touch(key, now, window);
-        CompactChat.expect(key, component, 1);
-
+        GuiMessage found = CompactChat.touch(key, System.currentTimeMillis(), ChatTweaks.config.compactChatTime * 1000L);
         if (found == null) {
-            return component;
+            return 1;
         }
         if (ChatTweaks.config.consecutiveCompactChat && (allMessages.isEmpty() || allMessages.getFirst() != found)) {
-            return component;
+            return 1;
         }
         int dropped = CompactChat.drop(allMessages, found);
         if (dropped < 0) {
-            return component;
+            return 1;
         }
-
-        int count = CompactChat.count(key) + 1;
         chattweaks$untrim(found, dropped);
-
-        int rgb = ChatTweaks.config.compactChatColor.getRGB() & 0xFFFFFF;
-        //? if > 1.8.9 {
-        Component stacked = component.copy().append(Component.literal(ChatUtils.formatCount(count))
-                .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(rgb))));
-        //?} else {
-        /*Component stacked = component.copy().append(new LiteralText(ChatUtils.formatCount(count))
-                .setStyle(new Style().setColor(ChatUtils.nearestFormatting(rgb))));
-        *///?}
-        CompactChat.expect(key, stacked, count);
-        return stacked;
+        return found.content() instanceof MessageMeta meta ? Math.max(1, meta.chattweaks$getCount()) + 1 : 2;
     }
 }
