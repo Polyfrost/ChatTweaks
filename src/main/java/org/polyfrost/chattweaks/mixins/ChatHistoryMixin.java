@@ -117,8 +117,9 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
         GuiMessage previous = null;
 
         for (ChatHistoryEntry entry : restored) {
-            if (!entry.isSession()) {
-                previous = chattweaks$line(entry.message(), addedTime);
+            Component message = entry.message();
+            if (message != null) {
+                previous = chattweaks$line(message, addedTime);
                 lines.add(previous);
                 continue;
             }

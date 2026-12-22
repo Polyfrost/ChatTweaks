@@ -19,6 +19,7 @@
   "entrypoints": {
     "client": [
       {
+        "adapter": "kotlin",
         "value": "org.polyfrost.chattweaks.ChatTweaks"
       }
     ]

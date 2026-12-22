@@ -102,7 +102,7 @@ public abstract class ChatRescaleMixin {
 
     @WrapMethod(method = "rescaleChat")
     private void chattweaks$deferUnfocusedRescale(Operation<Void> original) {
-        if (chattweaks$internalRefresh || ChatTweaks.config == null || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
+        if (chattweaks$internalRefresh || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
             original.call();
             return;
         }
@@ -179,7 +179,7 @@ public abstract class ChatRescaleMixin {
 
     @Unique
     private void chattweaks$syncBeforeRender(boolean focused) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || focused) {
+        if (!ChatTweaks.config.modEnabled || focused) {
             chattweaks$rewrap(0);
             return;
         }

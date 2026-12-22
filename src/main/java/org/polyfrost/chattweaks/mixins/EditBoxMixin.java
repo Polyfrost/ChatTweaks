@@ -47,7 +47,7 @@ public abstract class EditBoxMixin {
     private void chattweaks$updateChatLimit(boolean command) {
     //?} else
     //private void chattweaks$updateChatLimit() {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled) {
+        if (!ChatTweaks.config.modEnabled) {
             return;
         }
         if (!(ChatCompat.getScreen() instanceof ChatScreen screen)) {

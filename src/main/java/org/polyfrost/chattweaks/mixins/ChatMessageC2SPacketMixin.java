@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public class ChatMessageC2SPacketMixin {
     @ModifyExpressionValue(method = "<init>(Ljava/lang/String;)V", at = @At(value = "CONSTANT", args = "intValue=100"))
     private int chattweaks$extendChatLength(int original) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled) {
+        if (!ChatTweaks.config.modEnabled) {
             return original;
         }
         return ChatUtils.chatLimit();

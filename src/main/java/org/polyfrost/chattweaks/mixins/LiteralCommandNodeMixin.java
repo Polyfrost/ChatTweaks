@@ -37,7 +37,7 @@ public abstract class LiteralCommandNodeMixin {
 
     @Unique
     private boolean chattweaks$fuzzyOnly(String typed) {
-        return ChatTweaks.config != null && ChatTweaks.config.modEnabled && ChatTweaks.config.fuzzyAutocomplete
+        return ChatTweaks.config.modEnabled && ChatTweaks.config.fuzzyAutocomplete
                 && !this.literalLowerCase.startsWith(typed) && ChatUtils.fuzzyMatches(this.literalLowerCase, typed);
     }
 }
