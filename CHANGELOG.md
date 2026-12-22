@@ -1,7 +1,9 @@
-## Unreleased changes
-- Fixed Chatting's party, guild and PM tabs hiding messages that have a timestamp or stack counter
-- Changing timestamp and counter settings now updates messages already in chat
-- Fixed FPS drops when changing chat settings with a long chat history
+## 1.2.7
+- Added 256 character chat on Hypixel and in singleplayer for 1.8.9
+- Fixed Chatting's tabs hiding messages with a timestamp or stack counter
+- Fixed compact chat not stacking messages with some Chat Heads settings
+- Fixed FPS drops when changing chat settings
+- Timestamp and counter settings now apply to existing messages
 
 ## 1.2.6
 - Added support for Minecraft 26.4
