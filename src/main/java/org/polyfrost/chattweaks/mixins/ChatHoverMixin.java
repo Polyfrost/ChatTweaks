@@ -110,6 +110,9 @@ public abstract class ChatHoverMixin implements HoveredUrl {
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;translatef(FFF)V", ordinal = 0))
     private void chattweaks$captureChatPose(int ticks, CallbackInfo ci) {
+        if (!this.isChatFocused()) {
+            return;
+        }
         chattweaks$modelView.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, chattweaks$modelView);
         chattweaks$poseScaleX = chattweaks$modelView.get(0);
