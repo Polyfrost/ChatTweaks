@@ -11,9 +11,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 //?}
 //? if = 1.8.9 {
-/*import net.minecraft.network.chat.Component;
+/*import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatLineParent;
 *///?}
 //? if >=26.1 {
@@ -94,9 +96,6 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     private final FloatBuffer chattweaks$modelView = BufferUtils.createFloatBuffer(16);
 
     @Unique
-    private boolean chattweaks$poseCaptured;
-
-    @Unique
     private float chattweaks$poseScaleX;
 
     @Unique
@@ -110,7 +109,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;translatef(FFF)V", ordinal = 0))
     private void chattweaks$captureChatPose(int ticks, CallbackInfo ci) {
-        if (!this.isChatFocused()) {
+        if (!(ChatCompat.getScreen() instanceof ChatScreen)) {
             return;
         }
         chattweaks$modelView.clear();
@@ -119,7 +118,6 @@ public abstract class ChatHoverMixin implements HoveredUrl {
         chattweaks$poseScaleY = chattweaks$modelView.get(5);
         chattweaks$poseX = chattweaks$modelView.get(12);
         chattweaks$poseY = chattweaks$modelView.get(13);
-        chattweaks$poseCaptured = true;
     }
 
     @Unique
@@ -128,12 +126,12 @@ public abstract class ChatHoverMixin implements HoveredUrl {
             return -1;
         }
         Minecraft mc = Minecraft.getInstance();
-        double localX = mouseX;
-        double localY = mouseY - (mc.getWindow().getGuiScaledHeight() - 48);
-        if (chattweaks$poseCaptured && chattweaks$poseScaleX != 0F && chattweaks$poseScaleY != 0F) {
-            localX = (mouseX - chattweaks$poseX) / chattweaks$poseScaleX;
-            localY = (mouseY - chattweaks$poseY) / chattweaks$poseScaleY;
+        // Still zero when another mod kept the chat from drawing
+        if (chattweaks$poseScaleX == 0F || chattweaks$poseScaleY == 0F) {
+            return -1;
         }
+        double localX = (mouseX - chattweaks$poseX) / chattweaks$poseScaleX;
+        double localY = (mouseY - chattweaks$poseY) / chattweaks$poseScaleY;
         float scale = this.getScale();
         int x = Mth.floor((float) (localX - 3) / scale);
         int y = Mth.floor((float) (21 - localY) / scale);
