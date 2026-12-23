@@ -80,6 +80,7 @@ object ChatCompat {
         //mc.setScreen(screen)
     }
 
+    @JvmStatic
     fun getChat(): ChatComponent {
         val mc = Minecraft.getInstance()
         //? if >=26.2 {

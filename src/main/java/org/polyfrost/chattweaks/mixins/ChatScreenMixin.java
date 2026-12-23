@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.ImagePreview;
+import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -31,6 +32,16 @@ import net.minecraft.client.input.KeyEvent;
 public abstract class ChatScreenMixin {
     @Shadow
     public EditBox input;
+
+    // only written here, vanilla reads it
+    @SuppressWarnings("UnusedVariable")
+    @Shadow
+    private String historyBuffer;
+
+    // only written here, vanilla reads it
+    @SuppressWarnings("UnusedVariable")
+    @Shadow
+    private int historyPos;
 
     //? if > 1.8.9 {
     @Shadow
@@ -67,6 +78,14 @@ public abstract class ChatScreenMixin {
     }
     //?}
 
+    // vanilla only resets the history position when chat opens
+    @Unique
+    private void chattweaks$resetInput() {
+        this.input.setValue("");
+        this.historyBuffer = "";
+        this.historyPos = ChatCompat.getChat().getRecentChat().size();
+    }
+
     //? if = 1.8.9 {
     /*// a later order lets other mods' search boxes take the key first
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, order = 1100)
@@ -76,7 +95,7 @@ public abstract class ChatScreenMixin {
             if (!message.isEmpty()) {
                 ((Screen) (Object) this).sendChatMessage(message);
             }
-            input.setValue("");
+            chattweaks$resetInput();
             ci.cancel();
         }
     }
@@ -105,7 +124,7 @@ public abstract class ChatScreenMixin {
             return false;
         }
         handleChatInput(input.getValue(), true);
-        input.setValue("");
+        chattweaks$resetInput();
         return true;
     }
     //?}
