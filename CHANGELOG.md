@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed Shift+Enter in Chatting's search box sending the half-typed message
+- Fixed Shift+Enter ignoring Chatting's command shortcuts and tab prefixes on 1.8.9
 
 ## [1.2.8] - 2026-12-24
 

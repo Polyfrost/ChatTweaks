@@ -1,7 +1,11 @@
 package org.polyfrost.chattweaks.mixins;
 
-//? if > 1.8.9
+//? if > 1.8.9 {
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+//?} else {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.Minecraft;
+*///?}
 import net.minecraft.client.gui.components.EditBox;
 //? if <26.1 {
 /*import net.minecraft.client.gui.GuiGraphics;
@@ -68,17 +72,14 @@ public abstract class ChatScreenMixin {
     //?}
 
     //? if = 1.8.9 {
-    /*// a later order lets other mods' search boxes take the key first
-    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, order = 1100)
-    private void chattweaks$shiftChat(char chr, int keyCode, CallbackInfo ci) {
+    /*// vanilla sends the message itself, so other mods' hooks on that still apply
+    @WrapWithCondition(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
+    private boolean chattweaks$shiftChat(Minecraft minecraft, Screen screen, char chr, int keyCode) {
         if (ChatTweaks.config.modEnabled && ChatTweaks.config.shiftChat && Screen.hasShiftDown() && (keyCode == 28 || keyCode == 156)) {
-            String message = input.getValue().trim();
-            if (!message.isEmpty()) {
-                ((Screen) (Object) this).sendChatMessage(message);
-            }
             input.setValue("");
-            ci.cancel();
+            return false;
         }
+        return true;
     }
     *///?} elif >=1.21.10 {
     // a later order lets other mods' search boxes take the key first
