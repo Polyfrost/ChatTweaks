@@ -54,7 +54,7 @@ object ImagePreview {
         Pattern.compile("(?:property|name)\\s*=\\s*[\"']?(?:og:image|twitter:image)[\"']?[\\s/>]", Pattern.CASE_INSENSITIVE)
     private val CONTENT_ATTRIBUTE_REGEX = attribute("content")
     private val SRC_ATTRIBUTE_REGEX = attribute("src")
-    private val HOST_SEPARATOR = Pattern.compile("[,\\s]+")
+    private val HOST_SPLITTER = Splitter.on(Pattern.compile("[,\\s]+"))
 
     private const val MAX_HOPS = 5
     private const val MAX_CACHED = 8
@@ -552,7 +552,7 @@ object ImagePreview {
     private fun isTrusted(url: String): Boolean {
         val host = host(url) ?: return false
         val sites = ChatTweaks.config.imagePreviewTrustedHosts ?: return false
-        for (site in Splitter.on(HOST_SEPARATOR).split(sites.lowercase())) {
+        for (site in HOST_SPLITTER.split(sites.lowercase())) {
             val trusted = site.trimStart { it == '*' || it == '.' }
             if (trusted.isNotEmpty() && (host == trusted || host.endsWith(".$trusted"))) {
                 return true
