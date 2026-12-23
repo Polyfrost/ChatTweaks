@@ -44,7 +44,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
-import java.util.concurrent.ForkJoinPool
+import java.util.concurrent.CompletableFuture
 import java.util.regex.Pattern
 
 object ImagePreview {
@@ -187,7 +187,7 @@ object ImagePreview {
             if (remote) {
                 request(entry, key, 0, null)
             } else {
-                ForkJoinPool.commonPool().execute { loadFile(entry) }
+                CompletableFuture.runAsync { loadFile(entry) }
             }
             return entry
         }
@@ -537,7 +537,7 @@ object ImagePreview {
             return
         }
         entry.state = STATE_LOADING
-        ForkJoinPool.commonPool().execute { loadUrl(entry, url, hop, approvedHost) }
+        CompletableFuture.runAsync { loadUrl(entry, url, hop, approvedHost) }
     }
 
     private fun allowed(url: String, approvedHost: String?): Boolean =
