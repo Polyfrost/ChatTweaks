@@ -20,6 +20,8 @@ public final class MentionPing {
     private static final Pattern OUTGOING_WHISPER = Pattern.compile("^(?:To (?:\\[[^]]+] )?\\w{1,16}: |\\[me -> )");
     private static final Pattern INCOMING_WHISPER = Pattern.compile("^\\[(?:\\[[^]]+] *)*+[^:]+ -> me] ");
     private static final Pattern ANGLE_SENDER = Pattern.compile("^(?:\\[[^]]+] *)*+<([^>]+)> ");
+    // EssentialsX sends /me as plain text
+    private static final Pattern EMOTE_SENDER = Pattern.compile("^\\* ((?:\\[[^]]+] *)*+[^\\w\\s\\[]*\\w{1,16}) ");
     // optional "From " or "Guild > ", ranks and symbols, the username, more symbols and tags, then the separator
     private static final Pattern SENDER = Pattern.compile("^(?:From |([\\w-]+) [>»] )?(?:\\[[^]]+] *|[^\\w\\s\\[][^\\w\\s]* )*+[^\\w\\s\\[]*(\\w{1,16})\\s*+[^\\w\\s\\[:»]*(?:\\s*+\\[[^]]*])*+\\s*+(?:: |» )");
 
@@ -74,8 +76,8 @@ public final class MentionPing {
         if (whisper.find()) {
             return containsName(text.substring(whisper.end()), name);
         }
-        Matcher angle = ANGLE_SENDER.matcher(text);
-        String line = angle.find() ? angle.group(1) + ": " + text.substring(angle.end()) : text;
+        String line = ANGLE_SENDER.matcher(text).replaceFirst("$1: ");
+        line = EMOTE_SENDER.matcher(line).replaceFirst("$1: ");
         Matcher sender = SENDER.matcher(line);
         // "Steve » note: hi" reads like a channel followed by a sender, so the channel can be you too
         return sender.find() && !name.equalsIgnoreCase(sender.group(1)) && !name.equalsIgnoreCase(sender.group(2))
@@ -92,7 +94,7 @@ public final class MentionPing {
     }
 
     private static boolean containsName(String body, String name) {
-        return Pattern.compile("(?<!\\w)" + Pattern.quote(name) + "(?!\\w)", Pattern.CASE_INSENSITIVE).matcher(body).find();
+        return Pattern.compile("(?<!\\w)" + Pattern.quote(name) + "(?!\\w)", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS).matcher(body).find();
     }
 
     private static String plain(Object value) {

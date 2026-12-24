@@ -40,7 +40,9 @@ public class MentionPingTest {
             "Alex: [Steve]: hi",
             "<Alex> [Steve]: hi",
             "Alex » [Steve]: hi",
-            "[[Rank: VIP] Alex -> me] hi Steve"
+            "[[Rank: VIP] Alex -> me] hi Steve",
+            "* Alex waves at Steve",
+            "* [VIP] ~Alex waves at Steve"
     })
     void pingsWhenSomeoneElseSaysTheName(String message) {
         assertTrue(mention(message));
@@ -62,6 +64,8 @@ public class MentionPingTest {
             "§dTo §b[MVP§c+§b] Alex§7: hi from Steve",
             "[me -> Alex] hi from Steve",
             "Alex: hey Steve123",
+            "Alex: hey Steveñ",
+            "* Steve waves at Steve",
             "Alex: hello",
             "§b[MVP+] Steve joined the lobby!",
             "Steve was slain by Alex",
