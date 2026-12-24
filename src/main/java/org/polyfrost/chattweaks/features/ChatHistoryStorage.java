@@ -182,7 +182,6 @@ public final class ChatHistoryStorage {
         written = entries;
     }
 
-    // by reference too: some components leave saved fields out of equals, like the 1.8.9 score value
     private static boolean unchanged(List<ChatHistoryEntry> entries) {
         if (entries.size() != written.size()) {
             return false;
