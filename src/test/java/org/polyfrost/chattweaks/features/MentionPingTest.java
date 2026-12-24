@@ -33,7 +33,10 @@ public class MentionPingTest {
             "~Alex: hi Steve",
             "[VIP] Alex ★: hi Steve",
             "Alex » hi Steve",
-            "Party » Alex: hi Steve"
+            "Party » Alex: hi Steve",
+            "Alex » hey team: tell Steve",
+            "[Rank: VIP] Alex: hi Steve",
+            "<Alex> note: hi Steve"
     })
     void pingsWhenSomeoneElseSaysTheName(String message) {
         assertTrue(mention(message));
@@ -48,6 +51,10 @@ public class MentionPingTest {
             "Steve » Steve here",
             "Party » Steve: Steve here",
             "Party Leader: Steve",
+            "Steve » Reminder: ask Steve",
+            "[Rank: VIP] Steve: Steve here",
+            "<Steve> note: Steve here",
+            "[Server: Teleported Steve to Alex]",
             "§dTo §b[MVP§c+§b] Alex§7: hi from Steve",
             "[me -> Alex] hi from Steve",
             "Alex: hey Steve123",
@@ -58,6 +65,12 @@ public class MentionPingTest {
     })
     void staysQuietOtherwise(String message) {
         assertFalse(mention(message));
+    }
+
+    @Test
+    void survivesLongRunsOfTags() {
+        assertTrue(mention("[a]".repeat(5000) + "Alex: hi Steve"));
+        assertFalse(mention("Alex" + "[a]".repeat(5000)));
     }
 
     @Test

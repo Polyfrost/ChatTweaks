@@ -16,12 +16,12 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class MentionPing {
+    // the repeated groups are possessive (*+) so a long run of tags or spaces cannot overflow the stack or stall
     private static final Pattern OUTGOING_WHISPER = Pattern.compile("^(?:To (?:\\[[^]]+] )?\\w{1,16}: |\\[me -> )");
     private static final Pattern INCOMING_WHISPER = Pattern.compile("^\\[[^:]+ -> me] ");
-    private static final Pattern ANGLE_SENDER = Pattern.compile("^(?:\\[[^]]+] *)*<([^>]+)> ");
-    private static final Pattern TRAILING_TAGS = Pattern.compile("(?:\\s*\\[[^]]*])*\\s*$");
-    // optional "From " or "Guild > ", then ranks and symbols, then the username with any symbols around it
-    private static final Pattern SENDER = Pattern.compile("^(?:From |[\\w-]+ [>»] )?(?:\\[[^]]+] *|[^\\w\\s\\[][^\\w\\s]* )*[^\\w\\s]*(\\w{1,16})\\s*[^\\w\\s]*$");
+    private static final Pattern ANGLE_SENDER = Pattern.compile("^(?:\\[[^]]+] *)*+<([^>]+)> ");
+    // optional "From " or "Guild > ", ranks and symbols, the username, more symbols and tags, then the separator
+    private static final Pattern SENDER = Pattern.compile("^(?:From |([\\w-]+) [>»] )?(?:\\[[^]]+] *|[^\\w\\s\\[][^\\w\\s]* )*+[^\\w\\s\\[]*(\\w{1,16})\\s*+[^\\w\\s\\[]*(?:\\s*+\\[[^]]*])*+\\s*+(?:: |» )");
 
     private MentionPing() {
     }
@@ -74,23 +74,12 @@ public final class MentionPing {
         if (whisper.find()) {
             return containsName(text.substring(whisper.end()), name);
         }
-        String prefix;
-        String body;
         Matcher angle = ANGLE_SENDER.matcher(text);
-        if (angle.find()) {
-            prefix = angle.group(1);
-            body = text.substring(angle.end());
-        } else {
-            String separator = text.contains(": ") ? ": " : " » ";
-            int at = text.indexOf(separator);
-            if (at < 0) {
-                return false;
-            }
-            prefix = text.substring(0, at);
-            body = text.substring(at + separator.length());
-        }
-        String sender = senderName(prefix);
-        return sender != null && !sender.equalsIgnoreCase(name) && containsName(body, name);
+        String line = angle.find() ? angle.group(1) + ": " + text.substring(angle.end()) : text;
+        Matcher sender = SENDER.matcher(line);
+        // "Steve » note: hi" reads like a channel followed by a sender, so the channel can be you too
+        return sender.find() && !name.equalsIgnoreCase(sender.group(1)) && !name.equalsIgnoreCase(sender.group(2))
+                && containsName(line.substring(sender.end()), name);
     }
 
     private static String sender(Object value) {
@@ -98,12 +87,8 @@ public final class MentionPing {
         if (value instanceof Component component && component.getStyle().getInsertion() != null) {
             return component.getStyle().getInsertion();
         }
-        return senderName(plain(value));
-    }
-
-    private static String senderName(String prefix) {
-        Matcher matcher = SENDER.matcher(TRAILING_TAGS.matcher(prefix).replaceFirst("").trim());
-        return matcher.matches() ? matcher.group(1) : null;
+        Matcher sender = SENDER.matcher(plain(value) + ": ");
+        return sender.find() ? sender.group(2) : null;
     }
 
     private static boolean containsName(String body, String name) {
