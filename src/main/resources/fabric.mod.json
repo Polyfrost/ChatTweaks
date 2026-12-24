@@ -7,6 +7,10 @@
   "authors": [
     "Polyfrost"
   ],
+  "contact": {
+    "sources": "https://github.com/Polyfrost/ChatTweaks",
+    "issues": "https://github.com/Polyfrost/ChatTweaks/issues"
+  },
   "contributors": [
     "awruff"
   ],
@@ -29,5 +33,12 @@
   },
   "breaks": {
     "chatpatches": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/polyfrost"
+      }
+    }
   }
 }
