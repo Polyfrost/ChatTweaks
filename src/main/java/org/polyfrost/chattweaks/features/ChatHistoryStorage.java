@@ -135,7 +135,7 @@ public final class ChatHistoryStorage {
     public static void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
     //?} else
     //public static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
-        if (file.equals(writtenFile) && entries.equals(written) && Files.isRegularFile(file)) {
+        if (file.equals(writtenFile) && unchanged(entries) && Files.isRegularFile(file)) {
             return;
         }
         Files.createDirectories(file.getParent());
@@ -180,6 +180,21 @@ public final class ChatHistoryStorage {
         }
         writtenFile = file;
         written = entries;
+    }
+
+    // by reference too: some components leave saved fields out of equals, like the 1.8.9 score value
+    private static boolean unchanged(List<ChatHistoryEntry> entries) {
+        if (entries.size() != written.size()) {
+            return false;
+        }
+        for (int i = 0; i < entries.size(); i++) {
+            ChatHistoryEntry entry = entries.get(i);
+            ChatHistoryEntry old = written.get(i);
+            if (entry.message() != old.message() || !entry.equals(old)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // entries without a time were saved with the timestamp and counter already in the message

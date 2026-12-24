@@ -73,6 +73,11 @@ public class StoredMessageTest {
         write(file, List.of(ChatHistoryEntry.message(first)));
         assertMessage(read(file).getFirst(), "first", TIME, 2);
 
+        // equal by value but a new component, which may differ in fields left out of equals
+        Files.setLastModifiedTime(file, old);
+        write(file, List.of(ChatHistoryEntry.message(message("first", TIME, 2))));
+        Assertions.assertNotEquals(old, Files.getLastModifiedTime(file));
+
         write(file, List.of(ChatHistoryEntry.message(first), ChatHistoryEntry.session(TIME)));
         Assertions.assertEquals(2, read(file).size());
 
