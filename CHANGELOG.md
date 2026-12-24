@@ -1,3 +1,6 @@
+## Unreleased changes
+- Chat history is no longer written again when nothing new was said since the last save
+
 ## 1.2.7
 - Added 256 character chat on Hypixel and in singleplayer for 1.8.9
 - Fixed Chatting's tabs hiding messages with a timestamp or stack counter

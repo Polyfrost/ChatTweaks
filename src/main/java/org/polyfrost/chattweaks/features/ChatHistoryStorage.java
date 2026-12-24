@@ -12,6 +12,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 //?} else
 //import com.google.gson.JsonParseException;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.slf4j.Logger;
@@ -38,6 +39,10 @@ public final class ChatHistoryStorage {
     private static final int FORMAT = 1;
     private static final int MAX_NAME_LENGTH = 48;
     private static final Pattern UNSAFE = Pattern.compile("[^a-z0-9._-]+");
+
+    @Nullable
+    private static Path writtenFile;
+    private static List<ChatHistoryEntry> written = List.of();
 
     private ChatHistoryStorage() {
     }
@@ -130,6 +135,9 @@ public final class ChatHistoryStorage {
     public static void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
     //?} else
     //public static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
+        if (file.equals(writtenFile) && unchanged(entries) && Files.isRegularFile(file)) {
+            return;
+        }
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
 
@@ -153,10 +161,10 @@ public final class ChatHistoryStorage {
                 }
                 writer.beginObject().name("message");
                 GSON.toJson(message, writer);
-                if (entry.message() instanceof MessageMeta meta && meta.chattweaks$getTime() != 0L) {
-                    writer.name("time").value(meta.chattweaks$getTime());
-                    if (meta.chattweaks$getCount() > 1) {
-                        writer.name("count").value(meta.chattweaks$getCount());
+                if (entry.time() != 0L) {
+                    writer.name("time").value(entry.time());
+                    if (entry.count() > 1) {
+                        writer.name("count").value(entry.count());
                     }
                 }
                 writer.endObject();
@@ -170,6 +178,22 @@ public final class ChatHistoryStorage {
         } catch (AtomicMoveNotSupportedException e) {
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
+        writtenFile = file;
+        written = entries;
+    }
+
+    private static boolean unchanged(List<ChatHistoryEntry> entries) {
+        if (entries.size() != written.size()) {
+            return false;
+        }
+        for (int i = 0; i < entries.size(); i++) {
+            ChatHistoryEntry entry = entries.get(i);
+            ChatHistoryEntry old = written.get(i);
+            if (entry.message() != old.message() || !entry.equals(old)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     // entries without a time were saved with the timestamp and counter already in the message

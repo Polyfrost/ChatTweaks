@@ -19,6 +19,7 @@ import org.polyfrost.chattweaks.util.MessageMeta;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 
 public class StoredMessageTest {
@@ -56,6 +57,33 @@ public class StoredMessageTest {
         Assertions.assertEquals(2, restored.size());
         assertMessage(restored.get(0), "Party > Steve: hi", TIME, 1);
         assertMessage(restored.get(1), "Steve joined the party.", TIME + 5, 3);
+    }
+
+    @Test
+    public void skipsTheWriteWhenNothingChanged() throws IOException {
+        Path file = dir.resolve("history.json");
+        FileTime old = FileTime.fromMillis(TIME);
+        Component first = message("first", TIME, 1);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        Files.setLastModifiedTime(file, old);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        Assertions.assertEquals(old, Files.getLastModifiedTime(file));
+
+        ((MessageMeta) first).chattweaks$setCount(2);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        assertMessage(read(file).getFirst(), "first", TIME, 2);
+
+        // equal by value but a new component, which may differ in fields left out of equals
+        Files.setLastModifiedTime(file, old);
+        write(file, List.of(ChatHistoryEntry.message(message("first", TIME, 2))));
+        Assertions.assertNotEquals(old, Files.getLastModifiedTime(file));
+
+        write(file, List.of(ChatHistoryEntry.message(first), ChatHistoryEntry.session(TIME)));
+        Assertions.assertEquals(2, read(file).size());
+
+        Files.delete(file);
+        write(file, List.of(ChatHistoryEntry.message(first), ChatHistoryEntry.session(TIME)));
+        Assertions.assertEquals(2, read(file).size());
     }
 
     @Test
