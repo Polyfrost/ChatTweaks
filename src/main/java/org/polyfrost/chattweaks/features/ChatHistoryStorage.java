@@ -1,10 +1,8 @@
 package org.polyfrost.chattweaks.features;
 
-import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.stream.JsonWriter;
 import net.fabricmc.loader.api.FabricLoader;
 //? if > 1.8.9 {
 import com.mojang.serialization.DynamicOps;
@@ -18,12 +16,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
@@ -34,8 +29,7 @@ import java.util.regex.Pattern;
 
 public final class ChatHistoryStorage {
     private static final Logger LOGGER = LoggerFactory.getLogger(ChatHistoryStorage.class);
-    private static final Gson GSON = new Gson();
-    private static final int FORMAT = 1;
+    static final int FORMAT = 1;
     private static final int MAX_NAME_LENGTH = 48;
     private static final Pattern UNSAFE = Pattern.compile("[^a-z0-9._-]+");
 
@@ -123,52 +117,6 @@ public final class ChatHistoryStorage {
         } catch (Exception e) {
             LOGGER.error("Failed to read chat history from {}", file, e);
             return List.of();
-        }
-    }
-
-    //? if > 1.8.9 {
-    public static void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
-    //?} else
-    //public static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-
-        try (JsonWriter writer = new JsonWriter(Files.newBufferedWriter(temp, StandardCharsets.UTF_8))) {
-            writer.beginObject();
-            writer.name("version").value(FORMAT);
-            writer.name("entries").beginArray();
-            for (ChatHistoryEntry entry : entries) {
-                if (entry.isSession()) {
-                    writer.beginObject().name("session").value(entry.sessionTime()).endObject();
-                    continue;
-                }
-                //? if > 1.8.9 {
-                JsonElement message = ComponentSerialization.CODEC.encodeStart(ops, entry.message())
-                        .result()
-                        .orElse(null);
-                //?} else
-                //JsonElement message = JsonParser.parseString(Component.Serializer.toJson(entry.message()));
-                if (message == null) {
-                    continue;
-                }
-                writer.beginObject().name("message");
-                GSON.toJson(message, writer);
-                if (entry.message() instanceof MessageMeta meta && meta.chattweaks$getTime() != 0L) {
-                    writer.name("time").value(meta.chattweaks$getTime());
-                    if (meta.chattweaks$getCount() > 1) {
-                        writer.name("count").value(meta.chattweaks$getCount());
-                    }
-                }
-                writer.endObject();
-            }
-            writer.endArray();
-            writer.endObject();
-        }
-
-        try {
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        } catch (AtomicMoveNotSupportedException e) {
-            Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

@@ -10,6 +10,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
+//? if = 1.8.9
+//import net.minecraft.text.ScoreText;
+import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 //? if = 1.8.9
 //import org.polyfrost.oneconfig.api.hypixel.v1.HypixelUtils;
@@ -18,6 +21,7 @@ import java.time.Instant;
 import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Objects;
 import java.util.regex.Pattern;
 
 public final class ChatUtils {
@@ -59,6 +63,31 @@ public final class ChatUtils {
     }
 
     *///?}
+    public static int fingerprint(@Nullable Component component) {
+        if (component == null) {
+            return 0;
+        }
+        //? if > 1.8.9 {
+        Style style = component.getStyle();
+        int hash = 31 * (31 * component.getContents().hashCode() + style.hashCode()) + style.getFont().hashCode();
+        //?} else {
+        /*int hash = 31 * System.identityHashCode(component) + ((StyleState) component.getStyle()).chattweaks$fingerprint();
+        if (component instanceof ScoreText score) {
+            hash = 31 * hash + Objects.hashCode(score.getContent());
+        }
+        *///?}
+        //~ if =1.8.9 'component.getContents() instanceof' -> 'component instanceof'
+        if (component.getContents() instanceof TranslatableContents translatable) {
+            for (Object arg : translatable.getArgs()) {
+                hash = 31 * hash + (arg instanceof Component nested ? fingerprint(nested) : Objects.hashCode(arg));
+            }
+        }
+        for (Component sibling : component.getSiblings()) {
+            hash = 31 * hash + fingerprint(sibling);
+        }
+        return hash;
+    }
+
     public static String normalizeUntrimmed(String message) {
         return WHITESPACE.matcher(message.trim()).replaceAll(" ").trim();
     }

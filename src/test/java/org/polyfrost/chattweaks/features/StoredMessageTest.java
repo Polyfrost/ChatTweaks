@@ -93,7 +93,7 @@ public class StoredMessageTest {
 
     private static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
         //~ if =1.8.9 'entries, JsonOps.INSTANCE' -> 'entries'
-        ChatHistoryStorage.write(file, entries, JsonOps.INSTANCE);
+        new ChatHistoryWriter().write(file, entries, JsonOps.INSTANCE);
     }
 
     private static Component message(String text, long time, int count) {
