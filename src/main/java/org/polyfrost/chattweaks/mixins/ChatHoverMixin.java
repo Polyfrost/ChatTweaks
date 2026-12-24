@@ -96,6 +96,9 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     private final FloatBuffer chattweaks$modelView = BufferUtils.createFloatBuffer(16);
 
     @Unique
+    private boolean chattweaks$poseCaptured;
+
+    @Unique
     private float chattweaks$poseScaleX;
 
     @Unique
@@ -118,6 +121,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
         chattweaks$poseScaleY = chattweaks$modelView.get(5);
         chattweaks$poseX = chattweaks$modelView.get(12);
         chattweaks$poseY = chattweaks$modelView.get(13);
+        chattweaks$poseCaptured = true;
     }
 
     @Unique
@@ -126,12 +130,12 @@ public abstract class ChatHoverMixin implements HoveredUrl {
             return -1;
         }
         Minecraft mc = Minecraft.getInstance();
-        // Still zero when another mod kept the chat from drawing
-        if (chattweaks$poseScaleX == 0F || chattweaks$poseScaleY == 0F) {
-            return -1;
+        double localX = mouseX;
+        double localY = mouseY - (mc.getWindow().getGuiScaledHeight() - 48);
+        if (chattweaks$poseCaptured && chattweaks$poseScaleX != 0F && chattweaks$poseScaleY != 0F) {
+            localX = (mouseX - chattweaks$poseX) / chattweaks$poseScaleX;
+            localY = (mouseY - chattweaks$poseY) / chattweaks$poseScaleY;
         }
-        double localX = (mouseX - chattweaks$poseX) / chattweaks$poseScaleX;
-        double localY = (mouseY - chattweaks$poseY) / chattweaks$poseScaleY;
         float scale = this.getScale();
         int x = Mth.floor((float) (localX - 3) / scale);
         int y = Mth.floor((float) (21 - localY) / scale);
