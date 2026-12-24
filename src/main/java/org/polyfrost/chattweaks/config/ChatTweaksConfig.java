@@ -32,6 +32,7 @@ public class ChatTweaksConfig extends Config {
         hideIf("timestampsRightBracket", () -> timestampsBrackets != 5);
         hideIf("saveChatHistoryInterval", () -> !saveChatHistory);
         hideIf("sessionMarkers", () -> !saveChatHistory);
+        hideIf("mentionPingVolume", () -> !mentionPing);
     }
 
     @Switch(
@@ -280,4 +281,19 @@ public class ChatTweaksConfig extends Config {
             min = 5, max = 50, step = 1
     )
     public float imagePreviewWidth = 25F;
+
+    @Switch(
+            title = "Mention Ping",
+            description = "Play a sound when another player says your username in chat.",
+            subcategory = "Mention Ping"
+    )
+    public boolean mentionPing;
+
+    @Slider(
+            title = "Mention Ping Volume",
+            description = "How loud the ping is, in %.",
+            subcategory = "Mention Ping",
+            min = 0, max = 100, step = 1
+    )
+    public float mentionPingVolume = 50F;
 }

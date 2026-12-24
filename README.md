@@ -44,6 +44,7 @@ Hover over a link in chat to see the image next to your cursor. This works for w
 - Hold Shift while pressing Enter to keep the chat open
 - Fuzzy command autocomplete (not on 1.8.9)
 - Hide empty chat messages
+- Play a sound when someone says your username
 
 ![Settings](.github/images/settings.gif)
 
