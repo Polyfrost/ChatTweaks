@@ -1,6 +1,6 @@
-## Unreleased changes
+## 1.2.8
 - Added Mention Ping, an optional sound when another player says your username in chat
-- Chat history is no longer written again when nothing new was said since the last save
+- Chat history is no longer saved again when nothing new was said
 
 ## 1.2.7
 - Added 256 character chat on Hypixel and in singleplayer for 1.8.9
