@@ -18,10 +18,10 @@ import java.util.regex.Pattern;
 public final class MentionPing {
     // the repeated groups are possessive (*+) so a long run of tags or spaces cannot overflow the stack or stall
     private static final Pattern OUTGOING_WHISPER = Pattern.compile("^(?:To (?:\\[[^]]+] )?\\w{1,16}: |\\[me -> )");
-    private static final Pattern INCOMING_WHISPER = Pattern.compile("^\\[[^:]+ -> me] ");
+    private static final Pattern INCOMING_WHISPER = Pattern.compile("^\\[(?:\\[[^]]+] *)*+[^:]+ -> me] ");
     private static final Pattern ANGLE_SENDER = Pattern.compile("^(?:\\[[^]]+] *)*+<([^>]+)> ");
     // optional "From " or "Guild > ", ranks and symbols, the username, more symbols and tags, then the separator
-    private static final Pattern SENDER = Pattern.compile("^(?:From |([\\w-]+) [>»] )?(?:\\[[^]]+] *|[^\\w\\s\\[][^\\w\\s]* )*+[^\\w\\s\\[]*(\\w{1,16})\\s*+[^\\w\\s\\[]*(?:\\s*+\\[[^]]*])*+\\s*+(?:: |» )");
+    private static final Pattern SENDER = Pattern.compile("^(?:From |([\\w-]+) [>»] )?(?:\\[[^]]+] *|[^\\w\\s\\[][^\\w\\s]* )*+[^\\w\\s\\[]*(\\w{1,16})\\s*+[^\\w\\s\\[:»]*(?:\\s*+\\[[^]]*])*+\\s*+(?:: |» )");
 
     private MentionPing() {
     }
