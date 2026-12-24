@@ -42,7 +42,10 @@ public class MentionPingTest {
             "Alex » [Steve]: hi",
             "[[Rank: VIP] Alex -> me] hi Steve",
             "* Alex waves at Steve",
-            "* [VIP] ~Alex waves at Steve"
+            "* [VIP] ~Alex waves at Steve",
+            "P» Alex: hi Steve",
+            "[SPEC] GOLD Alex: yoo Steve",
+            "✯ Alex BEDFIGHT MASTER: hi Steve"
     })
     void pingsWhenSomeoneElseSaysTheName(String message) {
         assertTrue(mention(message));
@@ -69,7 +72,10 @@ public class MentionPingTest {
             "Alex: hello",
             "§b[MVP+] Steve joined the lobby!",
             "Steve was slain by Alex",
-            "There are 2 of a max of 20 players online: Steve, Alex"
+            "There are 2 of a max of 20 players online: Steve, Alex",
+            " Winner: Steve  ▏  Loser: Alex",
+            "[NPC] Doorman Dave: Hey Steve, the hotel is open!",
+            "Party » Steve disbanded the party."
     })
     void staysQuietOtherwise(String message) {
         assertFalse(mention(message));
@@ -96,12 +102,12 @@ public class MentionPingTest {
 
     private static boolean mention(String text) {
         //~ if =1.8.9 'Component.literal(' -> 'new LiteralText('
-        return MentionPing.isMention(Component.literal(text), "Steve");
+        return MentionPing.isMention(Component.literal(text), "Steve", "Alex"::equals);
     }
 
     private static boolean vanilla(String key, Object... args) {
         //~ if =1.8.9 'Component.translatable(' -> 'new TranslatableContents('
-        return MentionPing.isMention(Component.translatable(key, args), "Steve");
+        return MentionPing.isMention(Component.translatable(key, args), "Steve", "Alex"::equals);
     }
 
     private static Component player(String name, String display) {
