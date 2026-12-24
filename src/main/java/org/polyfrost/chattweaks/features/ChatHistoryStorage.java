@@ -9,11 +9,12 @@ import net.fabricmc.loader.api.FabricLoader;
 //? if > 1.8.9 {
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.network.chat.ComponentSerialization;
-//?} else {
-/*import com.google.gson.JsonParseException;
+//?} else
+//import com.google.gson.JsonParseException;
 import net.minecraft.network.chat.Component;
-*///?}
+import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.util.MessageMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,6 +39,10 @@ public final class ChatHistoryStorage {
     private static final int FORMAT = 1;
     private static final int MAX_NAME_LENGTH = 48;
     private static final Pattern UNSAFE = Pattern.compile("[^a-z0-9._-]+");
+
+    @Nullable
+    private static Path writtenFile;
+    private static List<ChatHistoryEntry> written = List.of();
 
     private ChatHistoryStorage() {
     }
@@ -105,17 +110,15 @@ public final class ChatHistoryStorage {
                 if (message == null) {
                     continue;
                 }
-                JsonElement countElement = entry.get("count");
-                int count = countElement != null && countElement.isJsonPrimitive() ? Math.max(1, countElement.getAsInt()) : 1;
                 //? if > 1.8.9 {
                 ComponentSerialization.CODEC.parse(ops, message)
                         .result()
-                        .ifPresent(component -> out.add(ChatHistoryEntry.message(component, count)));
+                        .ifPresent(component -> out.add(restored(component, entry)));
                 //?} else {
                 /*try {
                     Component component = Component.Serializer.fromJson(message.toString());
                     if (component != null) {
-                        out.add(ChatHistoryEntry.message(component, count));
+                        out.add(restored(component, entry));
                     }
                 } catch (JsonParseException ignored) {
                 }
@@ -132,6 +135,9 @@ public final class ChatHistoryStorage {
     public static void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
     //?} else
     //public static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
+        if (file.equals(writtenFile) && unchanged(entries) && Files.isRegularFile(file)) {
+            return;
+        }
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
 
@@ -155,8 +161,11 @@ public final class ChatHistoryStorage {
                 }
                 writer.beginObject().name("message");
                 GSON.toJson(message, writer);
-                if (entry.count() > 1) {
-                    writer.name("count").value(entry.count());
+                if (entry.time() != 0L) {
+                    writer.name("time").value(entry.time());
+                    if (entry.count() > 1) {
+                        writer.name("count").value(entry.count());
+                    }
                 }
                 writer.endObject();
             }
@@ -169,5 +178,30 @@ public final class ChatHistoryStorage {
         } catch (AtomicMoveNotSupportedException e) {
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
+        writtenFile = file;
+        written = entries;
+    }
+
+    private static boolean unchanged(List<ChatHistoryEntry> entries) {
+        if (entries.size() != written.size()) {
+            return false;
+        }
+        for (int i = 0; i < entries.size(); i++) {
+            ChatHistoryEntry entry = entries.get(i);
+            ChatHistoryEntry old = written.get(i);
+            if (entry.message() != old.message() || !entry.equals(old)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    // entries without a time were saved with the timestamp and counter already in the message
+    private static ChatHistoryEntry restored(Component message, JsonObject entry) {
+        if (message instanceof MessageMeta meta && entry.has("time")) {
+            meta.chattweaks$setTime(entry.get("time").getAsLong());
+            meta.chattweaks$setCount(entry.has("count") ? entry.get("count").getAsInt() : 1);
+        }
+        return ChatHistoryEntry.message(message);
     }
 }

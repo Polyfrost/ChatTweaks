@@ -2,6 +2,7 @@ package org.polyfrost.chattweaks.config;
 
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.ChatMentions;
+import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.oneconfig.api.config.v1.Config;
 import org.polyfrost.oneconfig.api.config.v1.Property;
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color;
@@ -23,6 +24,11 @@ public class ChatTweaksConfig extends Config {
         if (tree != null) {
             disableAllUnless("modEnabled");
             VanillaChatOptions.attach(tree);
+        }
+        for (String option : new String[]{"modEnabled", "timestamps", "timestampsFormat", "timestampsStyle", "timestampsBrackets",
+                "timestampsLeftBracket", "timestampsRightBracket", "timestampsColor", "onlyNewTimestamps", "secondsOnTimestamps",
+                "compactChatFormat", "compactChatColor"}) {
+            addCallback(option, ChatCompat::rescaleChat);
         }
         hideIf("timestampsLeftBracket", () -> timestampsBrackets != 5);
         hideIf("timestampsRightBracket", () -> timestampsBrackets != 5);
@@ -211,12 +217,23 @@ public class ChatTweaksConfig extends Config {
     )
     public boolean shiftChat;
 
+    //? if > 1.8.9 {
     @Switch(
             title = "Bypass Command Length Limit",
             description = "Let commands go past the 256 character limit vanilla puts on chat.",
             subcategory = "Commands"
     )
     public boolean bypassCommandLimit = true;
+    //?}
+
+    //? if = 1.8.9 {
+    /*@Switch(
+            title = "Extended Chat Length",
+            description = "Raise the chat and command limit from 100 to 256 characters in singleplayer and on Hypixel.",
+            subcategory = "QOL"
+    )
+    public boolean extendedChatLength = true;
+    *///?}
 
     //? if > 1.8.9 {
     @Switch(

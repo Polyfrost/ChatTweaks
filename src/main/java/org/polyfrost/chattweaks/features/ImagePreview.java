@@ -21,12 +21,15 @@ import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 //? if > 1.8.9
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
-//? if >=1.21.8 {
+//? if >=26.4 {
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+//?} else {
+/*//? if >=1.21.8
 import net.minecraft.client.renderer.RenderPipelines;
-//?} elif >=1.21.4 {
-/*import net.minecraft.client.renderer.RenderType;
-*///?}
 import net.minecraft.client.renderer.texture.DynamicTexture;
+*///?}
 //? if > 1.8.9
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -117,6 +120,10 @@ public final class ImagePreview {
         volatile String blockedHost;
         volatile int blockedHop;
         Identifier texture;
+        //? if >=26.4 {
+        // ExternalTextureProvider never closes the texture it serves, so discard() does
+        TextureResources resources;
+        //?}
         int imageWidth = 100;
         int imageHeight = 100;
         String host = "link";
@@ -258,20 +265,27 @@ public final class ImagePreview {
         }
         entry.pending = null;
 
-        //? if >=1.21.5 {
-        DynamicTexture dynamicTexture = new DynamicTexture(() -> "chattweaks/preview", image);
-        //?} elif > 1.8.9 {
+        //? if >=26.4 {
+        entry.resources = TextureResources.from2dImage(() -> "chattweaks/preview", image);
+        //?} elif >=1.21.5 {
+        /*DynamicTexture dynamicTexture = new DynamicTexture(() -> "chattweaks/preview", image);
+        *///?} elif > 1.8.9 {
         /*DynamicTexture dynamicTexture = new DynamicTexture(image);
         *///?} else {
         /*DynamicTexture dynamicTexture = new DynamicTexture(image.image());
         *///?}
         //? if > 1.8.9 {
         entry.texture = Identifier.fromNamespaceAndPath("chattweaks", "preview_" + (textureCounter++));
-        mc.getTextureManager().register(entry.texture, dynamicTexture);
+        //? if >=26.4 {
+        mc.getTextureManager().registerProvider(entry.texture, new ExternalTextureProvider(entry.resources));
+        //?} else
+        //mc.getTextureManager().register(entry.texture, dynamicTexture);
         //?} else
         //entry.texture = mc.getTextureManager().register("chattweaks_preview", dynamicTexture);
         entry.imageWidth = image.getWidth();
         entry.imageHeight = image.getHeight();
+        //? if >=26.4
+        image.close();
     }
 
     private static NativeImage decode(byte[] bytes) {
@@ -424,10 +438,9 @@ public final class ImagePreview {
         if (drawHeight > 0) {
             int imageY = y + LINE_HEIGHT;
             //? if >=1.21.8 {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
-            //?} elif >=1.21.4 {
-            /*graphics.blit(RenderType::guiTextured, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
-            *///?} else {
+            //~ if >=26.4 'RenderPipelines.GUI_TEXTURED' -> 'GuiPipeline.TEXTURED'
+            graphics.blit(GuiPipeline.TEXTURED, entry.texture, x, imageY, 0F, 0F, drawWidth, drawHeight, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
+            //?} else {
             /*graphics.blit(entry.texture, x, imageY, drawWidth, drawHeight, 0F, 0F, entry.imageWidth, entry.imageHeight, entry.imageWidth, entry.imageHeight);
             *///?}
             footerY = imageY + drawHeight + GAP;
@@ -503,8 +516,6 @@ public final class ImagePreview {
         TooltipRenderUtil.extractTooltipBackground(graphics, x, y, width, height, null);
         //?} elif >=1.21.8 {
         /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, null);
-        *///?} elif >=1.21.4 {
-        /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400, null);
         *///?} elif > 1.8.9 {
         /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400);
         *///?} else {
@@ -522,6 +533,12 @@ public final class ImagePreview {
             Minecraft.getInstance().getTextureManager().release(entry.texture);
             entry.texture = null;
         }
+        //? if >=26.4 {
+        if (entry.resources != null) {
+            entry.resources.close();
+            entry.resources = null;
+        }
+        //?}
     }
 
     private static void request(Preview entry, String url, int hop, @Nullable String approvedHost) {

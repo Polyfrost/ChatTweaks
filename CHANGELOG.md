@@ -1,3 +1,18 @@
+## Unreleased changes
+- Chat history is no longer written again when nothing new was said since the last save
+
+## 1.2.7
+- Added 256 character chat on Hypixel and in singleplayer for 1.8.9
+- Fixed Chatting's tabs hiding messages with a timestamp or stack counter
+- Fixed compact chat not stacking messages with some Chat Heads settings
+- Fixed FPS drops when changing chat settings
+- Timestamp and counter settings now apply to existing messages
+
+## 1.2.6
+- Added support for Minecraft 26.4
+- Updated to OneConfig 1.11.2
+- Dropped support for Minecraft 1.21.4–1.21.10
+
 ## 1.2.5
 - Image previews now only load from trusted hosts, or after holding Ctrl and confirming once, so they can no longer leak your IP
 - Fixed compact chat wrongly merging messages that end in a number

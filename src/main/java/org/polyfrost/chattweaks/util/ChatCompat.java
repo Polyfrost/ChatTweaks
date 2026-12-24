@@ -121,6 +121,19 @@ public final class ChatCompat {
         *///?}
     }
 
+    public static void rescaleChat() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return;
+        }
+        mc.execute(() -> {
+            if (mc.gui != null) {
+                //~ if =1.8.9 'rescaleChat' -> 'refreshTrimmedMessages'
+                getChat().rescaleChat();
+            }
+        });
+    }
+
     public static int getGuiTicks() {
         Minecraft mc = Minecraft.getInstance();
         //? if >=26.2 {
