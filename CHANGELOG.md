@@ -1,4 +1,5 @@
 ## Unreleased changes
+- Added Mention Ping, an optional sound when another player says your username in chat
 - Chat history is no longer written again when nothing new was said since the last save
 
 ## 1.2.7

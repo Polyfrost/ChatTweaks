@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?}
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
-import org.polyfrost.chattweaks.features.ChatMentions;
 import org.polyfrost.chattweaks.features.CompactChat;
+import org.polyfrost.chattweaks.features.MentionPing;
 import org.polyfrost.chattweaks.features.MessageDecorator;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.polyfrost.chattweaks.util.MessageMeta;
@@ -56,10 +56,7 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     @Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageSource source, GuiMessageTag tag, CallbackInfo ci) {
         if (source != GuiMessageSource.SYSTEM_CLIENT) {
-            ChatMentions.MessageSource msgSource = source == GuiMessageSource.PLAYER
-                    ? ChatMentions.MessageSource.PLAYER
-                    : ChatMentions.MessageSource.SERVER_SYSTEM;
-            ChatMentions.onMessage(component, msgSource);
+            MentionPing.onMessage(component);
         }
         chattweaks$dropBlank(component, ci);
     }
@@ -72,10 +69,7 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     //?} elif > 1.8.9 {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, MessageSignature signature, GuiMessageTag tag, CallbackInfo ci) {
-        ChatMentions.MessageSource msgSource = signature != null
-                ? ChatMentions.MessageSource.PLAYER
-                : ChatMentions.MessageSource.UNKNOWN;
-        ChatMentions.onMessage(component, msgSource);
+        MentionPing.onMessage(component);
         chattweaks$dropBlank(component, ci);
     }
 
@@ -86,8 +80,9 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     *///?} else {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
+        // a non-zero id replaces an earlier line instead of adding a new message
         if (id == 0) {
-            ChatMentions.onMessage(component, ChatMentions.MessageSource.UNKNOWN);
+            MentionPing.onMessage(component);
         }
         chattweaks$dropBlank(component, ci);
     }
