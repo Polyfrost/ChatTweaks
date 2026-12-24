@@ -1,5 +1,5 @@
 ## Unreleased changes
-- Saving chat history on 1.8.9 now only processes new and changed messages and skips the write when nothing changed
+- Chat history is no longer written again when nothing new was said since the last save
 
 ## 1.2.7
 - Added 256 character chat on Hypixel and in singleplayer for 1.8.9

@@ -19,6 +19,7 @@ import org.polyfrost.chattweaks.util.MessageMeta;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
 import java.util.List;
 
 public class StoredMessageTest {
@@ -59,6 +60,28 @@ public class StoredMessageTest {
     }
 
     @Test
+    public void skipsTheWriteWhenNothingChanged() throws IOException {
+        Path file = dir.resolve("history.json");
+        FileTime old = FileTime.fromMillis(TIME);
+        Component first = message("first", TIME, 1);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        Files.setLastModifiedTime(file, old);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        Assertions.assertEquals(old, Files.getLastModifiedTime(file));
+
+        ((MessageMeta) first).chattweaks$setCount(2);
+        write(file, List.of(ChatHistoryEntry.message(first)));
+        assertMessage(read(file).getFirst(), "first", TIME, 2);
+
+        write(file, List.of(ChatHistoryEntry.message(first), ChatHistoryEntry.session(TIME)));
+        Assertions.assertEquals(2, read(file).size());
+
+        Files.delete(file);
+        write(file, List.of(ChatHistoryEntry.message(first), ChatHistoryEntry.session(TIME)));
+        Assertions.assertEquals(2, read(file).size());
+    }
+
+    @Test
     public void drawsOldHistoryAsSaved() throws IOException {
         Path file = dir.resolve("history.json");
         Files.writeString(file, "{\"version\":1,\"entries\":[{\"message\":{\"text\":\"[12:34] Party > Steve: hi (3)\"},\"count\":3}]}");
@@ -92,7 +115,7 @@ public class StoredMessageTest {
     }
 
     private static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
-        //~ if =1.8.9 'ChatHistoryStorage.write(file, entries, JsonOps.INSTANCE)' -> 'new ChatHistoryWriter().write(file, entries)'
+        //~ if =1.8.9 'entries, JsonOps.INSTANCE' -> 'entries'
         ChatHistoryStorage.write(file, entries, JsonOps.INSTANCE);
     }
 

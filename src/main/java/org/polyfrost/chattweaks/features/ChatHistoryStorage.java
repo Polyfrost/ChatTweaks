@@ -1,31 +1,29 @@
 package org.polyfrost.chattweaks.features;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.stream.JsonWriter;
 import net.fabricmc.loader.api.FabricLoader;
 //? if > 1.8.9 {
-import com.google.gson.Gson;
-import com.google.gson.stream.JsonWriter;
 import com.mojang.serialization.DynamicOps;
 import net.minecraft.network.chat.ComponentSerialization;
 //?} else
 //import com.google.gson.JsonParseException;
 import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.BufferedReader;
-//? if > 1.8.9
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-//? if > 1.8.9
 import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-//? if > 1.8.9
 import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,11 +35,14 @@ import java.util.regex.Pattern;
 
 public final class ChatHistoryStorage {
     private static final Logger LOGGER = LoggerFactory.getLogger(ChatHistoryStorage.class);
-    //? if > 1.8.9
     private static final Gson GSON = new Gson();
-    static final int FORMAT = 1;
+    private static final int FORMAT = 1;
     private static final int MAX_NAME_LENGTH = 48;
     private static final Pattern UNSAFE = Pattern.compile("[^a-z0-9._-]+");
+
+    @Nullable
+    private static Path writtenFile;
+    private static List<ChatHistoryEntry> written = List.of();
 
     private ChatHistoryStorage() {
     }
@@ -132,6 +133,11 @@ public final class ChatHistoryStorage {
 
     //? if > 1.8.9 {
     public static void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
+    //?} else
+    //public static void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
+        if (file.equals(writtenFile) && entries.equals(written) && Files.isRegularFile(file)) {
+            return;
+        }
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
 
@@ -144,18 +150,21 @@ public final class ChatHistoryStorage {
                     writer.beginObject().name("session").value(entry.sessionTime()).endObject();
                     continue;
                 }
+                //? if > 1.8.9 {
                 JsonElement message = ComponentSerialization.CODEC.encodeStart(ops, entry.message())
                         .result()
                         .orElse(null);
+                //?} else
+                //JsonElement message = JsonParser.parseString(Component.Serializer.toJson(entry.message()));
                 if (message == null) {
                     continue;
                 }
                 writer.beginObject().name("message");
                 GSON.toJson(message, writer);
-                if (entry.message() instanceof MessageMeta meta && meta.chattweaks$getTime() != 0L) {
-                    writer.name("time").value(meta.chattweaks$getTime());
-                    if (meta.chattweaks$getCount() > 1) {
-                        writer.name("count").value(meta.chattweaks$getCount());
+                if (entry.time() != 0L) {
+                    writer.name("time").value(entry.time());
+                    if (entry.count() > 1) {
+                        writer.name("count").value(entry.count());
                     }
                 }
                 writer.endObject();
@@ -169,8 +178,9 @@ public final class ChatHistoryStorage {
         } catch (AtomicMoveNotSupportedException e) {
             Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
         }
+        writtenFile = file;
+        written = entries;
     }
-    //?}
 
     // entries without a time were saved with the timestamp and counter already in the message
     private static ChatHistoryEntry restored(Component message, JsonObject entry) {

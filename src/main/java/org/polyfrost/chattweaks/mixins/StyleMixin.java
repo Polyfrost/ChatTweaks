@@ -6,11 +6,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-//? if = 1.8.9 {
-/*import net.minecraft.text.LiteralText;
-import org.polyfrost.chattweaks.util.ChatUtils;
-import org.polyfrost.chattweaks.util.StyleState;
-*///?}
+//? if = 1.8.9
+//import net.minecraft.text.LiteralText;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.ChatCompat;
 import org.spongepowered.asm.mixin.Final;
@@ -20,54 +17,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-//? if = 1.8.9
-//import java.util.Objects;
-
 @Mixin(Style.class)
-//? if > 1.8.9 {
 public abstract class StyleMixin {
-//?} else
-//public abstract class StyleMixin implements StyleState {
 
     @Shadow
     //? if > 1.8.9
     @Final
     ClickEvent clickEvent;
-
-    //? if = 1.8.9 {
-    /*@Shadow
-    private ChatFormatting color;
-
-    @Shadow
-    private Boolean bold;
-
-    @Shadow
-    private Boolean italic;
-
-    @Shadow
-    private Boolean underlined;
-
-    @Shadow
-    private Boolean strikethrough;
-
-    @Shadow
-    private Boolean obfuscated;
-
-    @Shadow
-    private HoverEvent hoverEvent;
-
-    @Shadow
-    private String insertion;
-
-    @Override
-    public int chattweaks$fingerprint() {
-        int hash = Objects.hash(color, bold, italic, underlined, strikethrough, obfuscated, clickEvent, insertion);
-        if (hoverEvent == null) {
-            return hash;
-        }
-        return 31 * (31 * hash + hoverEvent.getAction().hashCode()) + ChatUtils.fingerprint(hoverEvent.getValue());
-    }
-    *///?}
 
     @Inject(method = "getHoverEvent", at = @At("RETURN"), cancellable = true)
     private void chattweaks$safeChatClicks(CallbackInfoReturnable<HoverEvent> cir) {
