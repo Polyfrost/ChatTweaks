@@ -58,8 +58,10 @@ public final class ChatHistory {
         thread.setDaemon(true);
         return thread;
     });
-    // only touched on the IO thread
+    //? if = 1.8.9 {
+    /*// only touched on the IO thread
     private static final ChatHistoryWriter WRITER = new ChatHistoryWriter();
+    *///?}
     private static final AtomicBoolean WRITING = new AtomicBoolean();
 
     @Nullable
@@ -208,8 +210,8 @@ public final class ChatHistory {
         WRITING.set(true);
         IO.execute(() -> {
             try {
-                //~ if =1.8.9 'write(file, entries, ops)' -> 'write(file, entries)'
-                WRITER.write(file, entries, ops);
+                //~ if =1.8.9 'ChatHistoryStorage.write(file, entries, ops)' -> 'WRITER.write(file, entries)'
+                ChatHistoryStorage.write(file, entries, ops);
             } catch (Exception e) {
                 LOGGER.error("Failed to write chat history to {}", file, e);
             } finally {

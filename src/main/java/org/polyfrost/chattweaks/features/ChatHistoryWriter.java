@@ -1,12 +1,7 @@
 package org.polyfrost.chattweaks.features;
 
-//? if > 1.8.9 {
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.mojang.serialization.DynamicOps;
-import net.minecraft.network.chat.ComponentSerialization;
-//?}
-import net.minecraft.network.chat.Component;
+//? if = 1.8.9 {
+/*import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.polyfrost.chattweaks.util.MessageMeta;
@@ -26,29 +21,15 @@ import java.util.List;
 import java.util.Map;
 
 public final class ChatHistoryWriter {
-    //? if > 1.8.9
-    private static final Gson GSON = new Gson();
-
-    private record Saved(int fingerprint, long time, int count, byte @Nullable [] json) {
+    private record Saved(int fingerprint, long time, int count, byte[] json) {
     }
 
     private Map<Component, Saved> saved = new IdentityHashMap<>();
-    //? if > 1.8.9 {
-    @Nullable
-    private DynamicOps<JsonElement> savedOps;
-    //?}
     @Nullable
     private Path writtenFile;
     private List<byte[]> written = List.of();
 
-    //? if > 1.8.9 {
-    public void write(Path file, List<ChatHistoryEntry> entries, DynamicOps<JsonElement> ops) throws IOException {
-        if (ops != savedOps) {
-            saved = new IdentityHashMap<>();
-            savedOps = ops;
-        }
-    //?} else
-    //public void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
+    public void write(Path file, List<ChatHistoryEntry> entries) throws IOException {
         Map<Component, Saved> current = new IdentityHashMap<>(entries.size());
         List<byte[]> lines = new ArrayList<>(entries.size());
         for (ChatHistoryEntry entry : entries) {
@@ -62,13 +43,10 @@ public final class ChatHistoryWriter {
             int count = message instanceof MessageMeta meta ? meta.chattweaks$getCount() : 0;
             Saved line = saved.get(message);
             if (line == null || line.fingerprint != fingerprint || line.time != time || line.count != count) {
-                //~ if =1.8.9 'count, ops))' -> 'count))'
-                line = new Saved(fingerprint, time, count, encode(message, time, count, ops));
+                line = new Saved(fingerprint, time, count, encode(message, time, count));
             }
             current.put(message, line);
-            if (line.json != null) {
-                lines.add(line.json);
-            }
+            lines.add(line.json);
         }
         saved = current;
 
@@ -81,17 +59,8 @@ public final class ChatHistoryWriter {
         written = lines;
     }
 
-    //? if > 1.8.9 {
-    private static byte @Nullable [] encode(Component message, long time, int count, DynamicOps<JsonElement> ops) {
-        JsonElement element = ComponentSerialization.CODEC.encodeStart(ops, message).result().orElse(null);
-        if (element == null) {
-            return null;
-        }
-        String json = GSON.toJson(element);
-    //?} else {
-    /*private static byte[] encode(Component message, long time, int count) {
+    private static byte[] encode(Component message, long time, int count) {
         String json = Component.Serializer.toJson(message);
-    *///?}
         StringBuilder out = new StringBuilder(json.length() + 48).append("{\"message\":").append(json);
         if (time != 0L) {
             out.append(",\"time\":").append(time);
@@ -140,3 +109,4 @@ public final class ChatHistoryWriter {
         }
     }
 }
+*///?}
