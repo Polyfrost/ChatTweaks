@@ -1,3 +1,6 @@
+## Unreleased changes
+- Improved how Mention Ping detects messages
+
 ## 1.2.8
 - Added Mention Ping, an optional sound when another player says your username in chat
 - Chat history is no longer saved again when nothing new was said
