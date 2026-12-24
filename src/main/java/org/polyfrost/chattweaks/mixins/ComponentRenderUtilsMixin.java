@@ -27,17 +27,14 @@ import java.util.Optional;
 public class ComponentRenderUtilsMixin {
     @Inject(method = "wrapComponents", at = @At("HEAD"), cancellable = true)
     private static void chattweaks$indentWrappedLines(FormattedText message, int maxWidth, Font font, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
-        if (!(message instanceof MessageMeta meta)) {
-            return;
+        int stampWidth = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStampWidth() : 0;
+        if (stampWidth > 0 && stampWidth < maxWidth) {
+            cir.setReturnValue(chattweaks$indent(message, maxWidth, font, stampWidth));
         }
-        int stampWidth = meta.chattweaks$getStampWidth();
-        if (stampWidth <= 0 || !ChatTweaks.config.modEnabled) {
-            return;
-        }
-        if (stampWidth >= maxWidth) {
-            return;
-        }
+    }
 
+    @Unique
+    private static List<FormattedCharSequence> chattweaks$indent(FormattedText message, int maxWidth, Font font, int stampWidth) {
         FormattedCharSequence indent = FormattedCharSequence.forward(Spacing.text(stampWidth), Spacing.style());
         List<FormattedCharSequence> result = new ArrayList<>();
         font.getSplitter().splitLines(chattweaks$collect(message), maxWidth - stampWidth, Style.EMPTY, (text, wrapped) -> {
@@ -47,7 +44,7 @@ public class ComponentRenderUtilsMixin {
         if (result.isEmpty()) {
             result.add(FormattedCharSequence.EMPTY);
         }
-        cir.setReturnValue(result);
+        return result;
     }
 
     @Unique

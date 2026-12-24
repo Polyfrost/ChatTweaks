@@ -1,7 +1,5 @@
 package org.polyfrost.chattweaks.mixins;
 
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.RingList;
@@ -27,9 +25,9 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?} else {
 /*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.ChatVisiblity;
 *///?}
 
 import java.util.ArrayList;
@@ -55,6 +53,7 @@ public abstract class ChatRescaleMixin {
     *///?}
 
     @Shadow
+    //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
     protected abstract void refreshTrimmedMessages();
 
     @Shadow
@@ -93,25 +92,21 @@ public abstract class ChatRescaleMixin {
         }
     }
 
-    //? if > 1.8.9 {
     @Inject(method = "clearMessages", at = @At("HEAD"))
-    //?} else {
-    /*@Inject(method = "clear", at = @At("HEAD"))
-    *///?}
     private void chattweaks$resetOnClear(CallbackInfo ci) {
         chattweaks$dirty = false;
         chattweaks$partlyWrapped = false;
     }
 
-    //~ if =1.8.9 'rescaleChat' -> 'refreshTrimmedMessages'
-    @WrapMethod(method = "rescaleChat")
-    private void chattweaks$deferUnfocusedRescale(Operation<Void> original) {
-        if (chattweaks$internalRefresh || ChatTweaks.config == null || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
-            original.call();
+    // cancels before other mods' hooks: those that already ran at HEAD, such as Chatting's, would never reach RETURN
+    @Inject(method = "rescaleChat", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$deferUnfocusedRescale(CallbackInfo ci) {
+        if (chattweaks$internalRefresh || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
             return;
         }
         this.resetChatScroll();
         chattweaks$dirty = true;
+        ci.cancel();
     }
 
     //? if > 1.8.9 {
@@ -124,11 +119,11 @@ public abstract class ChatRescaleMixin {
     @Unique
     //?} else {
     /*@WrapWithCondition(method = "addMessage(Lnet/minecraft/network/chat/Component;IIZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;removeMessage(I)V"))
-    private boolean chattweaks$keepWrappedMessage(ChatComponent instance, int id, @Local(argsOnly = true) boolean refreshing) {
+    private boolean chattweaks$keepWrappedMessage(ChatComponent instance, int id, Component message, int messageId, int ticks, boolean refreshing) {
         return !refreshing;
     }
 
-    @ModifyExpressionValue(method = "refreshTrimmedMessages", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", remap = false))
+    @ModifyExpressionValue(method = "rescaleChat", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", remap = false))
     *///?}
     private int chattweaks$consumeWrapLimit(int size) {
         int limit = chattweaks$wrapLimit;
@@ -167,7 +162,7 @@ public abstract class ChatRescaleMixin {
     *///?} else {
     /*@Inject(method = "render", at = @At("HEAD"))
     private void chattweaks$prepareForRender(int ticks, CallbackInfo ci) {
-        if ((!chattweaks$dirty && !chattweaks$partlyWrapped) || this.minecraft.options.chatVisibility == Player.ChatVisibility.HIDDEN) {
+        if ((!chattweaks$dirty && !chattweaks$partlyWrapped) || this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN) {
             return;
         }
         chattweaks$syncBeforeRender(this.isChatFocused());
@@ -183,7 +178,7 @@ public abstract class ChatRescaleMixin {
 
     @Unique
     private void chattweaks$syncBeforeRender(boolean focused) {
-        if (ChatTweaks.config == null || !ChatTweaks.config.modEnabled || focused) {
+        if (!ChatTweaks.config.modEnabled || focused) {
             chattweaks$rewrap(0);
             return;
         }
@@ -201,6 +196,7 @@ public abstract class ChatRescaleMixin {
         chattweaks$wrapLimit = limit;
         chattweaks$internalRefresh = true;
         try {
+            //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
             this.refreshTrimmedMessages();
         } finally {
             chattweaks$internalRefresh = false;

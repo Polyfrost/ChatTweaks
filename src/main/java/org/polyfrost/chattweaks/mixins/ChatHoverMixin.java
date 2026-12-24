@@ -14,7 +14,6 @@ import net.minecraft.util.Mth;
 /*import net.minecraft.network.chat.Component;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.polyfrost.chattweaks.util.ChatLineParent;
 *///?}
 //? if >=26.1 {
 import net.minecraft.client.gui.Font;
@@ -27,7 +26,7 @@ import net.minecraft.client.gui.GuiGraphics;
 *///?}
 //? if > 1.8.9 && <1.21.6
 //import org.joml.Matrix4f;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.util.HoveredUrl;
 import org.polyfrost.chattweaks.util.Spacing;
 //? if > 1.8.9 {
@@ -108,7 +107,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     @Unique
     private float chattweaks$poseY;
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;translatef(FFF)V", ordinal = 0))
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;translatef(FFF)V", ordinal = 0))
     private void chattweaks$captureChatPose(int ticks, CallbackInfo ci) {
         chattweaks$modelView.clear();
         GL11.glGetFloat(GL11.GL_MODELVIEW_MATRIX, chattweaks$modelView);
@@ -291,13 +290,19 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     }
     //?}
 
-    @Shadow
+    //? if > 1.8.9 && <26.1 {
+    /*@Shadow
     @Final
     private List<GuiMessage> allMessages;
+    *///?}
 
     @Unique
-    //~ if =1.8.9 'GuiMessage.Line' -> 'GuiMessage'
-    private GuiMessage.Line chattweaks$cachedLine;
+    //? if > 1.8.9 {
+    private GuiMessage.@Nullable Line chattweaks$cachedLine;
+    //?} else {
+    /*@Nullable
+    private GuiMessage chattweaks$cachedLine;
+    *///?}
 
     @Unique
     @Nullable
@@ -329,6 +334,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     //?}
 
     @Unique
+    @Nullable
     private String chattweaks$message(int index) {
         //? if >=26.1 {
         GuiMessage message = trimmedMessages.get(index).parent();
@@ -344,13 +350,15 @@ public abstract class ChatHoverMixin implements HoveredUrl {
         }
         GuiMessage message = allMessages.get(run);
         *///?} else {
-        /*Component content = ((ChatLineParent) trimmedMessages.get(index)).chattweaks$getParent();
+        /*Component content = trimmedMessages.get(index).chattweaks$getParent();
         return content == null ? null : Spacing.strip(content.getString());
         *///?}
         //? if > 1.8.9
         return message == null ? null : Spacing.strip(message.content().getString());
     }
 
+    // the cache holds the line object itself, and line records with equal text still need a fresh lookup
+    @SuppressWarnings("ReferenceEquality")
     @Override
     @Nullable
     public String chattweaks$hoveredUrl(double mouseX, double mouseY) {
