@@ -7,12 +7,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.ComponentRenderUtils;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.Spacing;
+import org.polyfrost.chattweaks.util.StampedLine;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -27,22 +29,26 @@ import java.util.Optional;
 public class ComponentRenderUtilsMixin {
     @Inject(method = "wrapComponents", at = @At("HEAD"), cancellable = true)
     private static void chattweaks$indentWrappedLines(FormattedText message, int maxWidth, Font font, CallbackInfoReturnable<List<FormattedCharSequence>> cir) {
-        int stampWidth = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStampWidth() : 0;
-        if (stampWidth > 0 && stampWidth < maxWidth) {
-            cir.setReturnValue(chattweaks$indent(message, maxWidth, font, stampWidth));
+        Component stamp = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStamp() : null;
+        int stampWidth = stamp == null ? 0 : font.width(stamp);
+        if (stamp != null && stampWidth < maxWidth) {
+            cir.setReturnValue(chattweaks$indent(message, maxWidth, font, stamp, stampWidth));
         }
     }
 
     @Unique
-    private static List<FormattedCharSequence> chattweaks$indent(FormattedText message, int maxWidth, Font font, int stampWidth) {
+    private static List<FormattedCharSequence> chattweaks$indent(FormattedText message, int maxWidth, Font font, Component stamp, int stampWidth) {
         FormattedCharSequence indent = FormattedCharSequence.forward(Spacing.text(stampWidth), Spacing.style());
         List<FormattedCharSequence> result = new ArrayList<>();
         font.getSplitter().splitLines(chattweaks$collect(message), maxWidth - stampWidth, Style.EMPTY, (text, wrapped) -> {
             FormattedCharSequence line = Language.getInstance().getVisualOrder(text);
+            if (result.isEmpty()) {
+                line = new StampedLine(stamp, indent, line);
+            }
             result.add(wrapped ? FormattedCharSequence.composite(indent, line) : line);
         });
         if (result.isEmpty()) {
-            result.add(FormattedCharSequence.EMPTY);
+            result.add(new StampedLine(stamp, indent, FormattedCharSequence.EMPTY));
         }
         return result;
     }
@@ -68,6 +74,7 @@ import net.minecraft.network.chat.Component;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.Spacing;
+import org.polyfrost.chattweaks.util.StampedLine;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.List;
@@ -76,12 +83,14 @@ import java.util.List;
 public class ComponentRenderUtilsMixin {
     @WrapMethod(method = "wrapText")
     private static List<Component> chattweaks$indentWrappedLines(Component message, int maxWidth, Font font, boolean keepFormatting, boolean forceColor, Operation<List<Component>> original) {
-        int stampWidth = message instanceof MessageMeta meta ? meta.chattweaks$getStampWidth() : 0;
-        if (stampWidth <= 0 || stampWidth >= maxWidth || !ChatTweaks.config.modEnabled) {
+        Component stamp = message instanceof MessageMeta meta && ChatTweaks.config.modEnabled ? meta.chattweaks$getStamp() : null;
+        int stampWidth = stamp == null ? 0 : font.width(stamp.getString());
+        if (stamp == null || stampWidth >= maxWidth) {
             return original.call(message, maxWidth, font, keepFormatting, forceColor);
         }
 
         List<Component> lines = original.call(message, maxWidth - stampWidth, font, keepFormatting, forceColor);
+        lines.set(0, new StampedLine(stamp, Spacing.of(stampWidth), lines.getFirst()));
         for (int i = 1; i < lines.size(); i++) {
             lines.set(i, Spacing.of(stampWidth).append(lines.get(i)));
         }

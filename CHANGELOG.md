@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Fixed chat freezing with a long history when opening it, changing its settings or using Chatting's tabs and search
+- Fixed Only Show New Timestamps sometimes hiding a timestamp completely
 
 ## [1.2.8] - 2026-12-24
 

@@ -1,9 +1,11 @@
 package org.polyfrost.chattweaks.util
 
-interface MessageMeta {
-    fun `chattweaks$getStampWidth`(): Int = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
+import net.minecraft.network.chat.Component
 
-    fun `chattweaks$setStampWidth`(width: Int): Unit = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
+interface MessageMeta {
+    fun `chattweaks$getStamp`(): Component? = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
+
+    fun `chattweaks$setStamp`(stamp: Component): Unit = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
 
     // epoch seconds or 0 if the message should be drawn as is
     fun `chattweaks$getTime`(): Long = throw UnsupportedOperationException("Implemented by MutableComponentMixin")

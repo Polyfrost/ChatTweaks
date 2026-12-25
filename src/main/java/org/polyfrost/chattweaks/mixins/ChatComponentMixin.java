@@ -14,7 +14,6 @@ import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.CompactChat;
 import org.polyfrost.chattweaks.features.MentionPing;
-import org.polyfrost.chattweaks.features.MessageDecorator;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.polyfrost.chattweaks.util.MessageMeta;
 import org.polyfrost.chattweaks.util.MessageRecorder;
@@ -175,12 +174,6 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     @Unique
     private static boolean chattweaks$dropsBlank(Component component) {
         return ChatTweaks.config.modEnabled && ChatTweaks.config.removeBlankMessages && ChatUtils.isBlank(component.getString());
-    }
-
-    //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
-    @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"))
-    private void chattweaks$restartTimestamps(CallbackInfo ci) {
-        MessageDecorator.restart();
     }
 
     @Override
