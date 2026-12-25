@@ -14,8 +14,15 @@ import org.polyfrost.chattweaks.util.MessageMeta
 import org.polyfrost.chattweaks.util.Spacing
 import java.awt.Color
 
+//? if >=26.1 {
+import net.minecraft.client.multiplayer.chat.GuiMessage
+//?} else {
+/*import net.minecraft.client.GuiMessage
+*///?}
+
 object MessageDecorator {
-    private var lastStamp = ""
+    @JvmStatic
+    var lastStamp = ""
 
     private var widthStamp: String? = null
     private var widthValue = 0
@@ -23,6 +30,25 @@ object MessageDecorator {
     @JvmStatic
     fun restart() {
         lastStamp = ""
+    }
+
+    // messages with the same timestamp are wrapped together so only the first one is shown
+    @JvmStatic
+    fun endOfStamp(history: List<*>, end: Int): Int {
+        val config = ChatTweaks.config
+        if (!config.timestamps || config.timestampsStyle != 0 || !config.onlyNewTimestamps) return end
+        fun stamp(index: Int): String? {
+            val time = ((history[index] as GuiMessage).content() as? MessageMeta)?.`chattweaks$getTime`() ?: 0L
+            return if (time == 0L) null else ChatUtils.formatTime(time)
+        }
+        val last = (end - 1 downTo 0).firstNotNullOfOrNull(::stamp) ?: return end
+        var to = end
+        for (i in end until history.size) {
+            val next = stamp(i) ?: continue
+            if (next != last) break
+            to = i + 1
+        }
+        return to
     }
 
     @JvmStatic

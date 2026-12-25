@@ -3,6 +3,7 @@ package org.polyfrost.chattweaks.mixins;
 import net.minecraft.client.gui.components.ChatComponent;
 import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
+import org.polyfrost.chattweaks.features.MessageDecorator;
 import org.polyfrost.chattweaks.util.RingList;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -183,13 +184,17 @@ public abstract class ChatRescaleMixin {
                 while (from > 0 && history.get(from - 1) != chattweaks$oldestWrapped) {
                     from--;
                 }
-                int to = Math.min(from + chattweaks$BATCH, history.size());
+                int to = MessageDecorator.endOfStamp(history, Math.min(from + chattweaks$BATCH, history.size()));
                 List<Object> lines = from == 0 ? new RingList<>() : this.trimmedMessages;
                 // vanilla only adds lines below the ones it has, so older messages are wrapped on their own and then moved above
                 this.allMessages = history.subList(from, to);
                 this.trimmedMessages = new RingList<>();
+                String newestStamp = MessageDecorator.getLastStamp();
                 //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
                 this.refreshTrimmedMessages();
+                if (from > 0 && !newestStamp.isEmpty()) {
+                    MessageDecorator.setLastStamp(newestStamp);
+                }
                 lines.addAll(this.trimmedMessages);
                 this.trimmedMessages = lines;
                 chattweaks$oldestWrapped = to == 0 ? null : history.get(to - 1);
