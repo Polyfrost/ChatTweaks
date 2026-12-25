@@ -96,7 +96,6 @@ object ChatHistory {
 
         val file = ChatHistoryStorage.fileFor(user, key)
         activeKey = key
-        activeFile = file
         //? if > 1.8.9 {
         val ops = RegistryOps.create(JsonOps.INSTANCE, handler.registryAccess())
         activeOps = ops
@@ -105,24 +104,29 @@ object ChatHistory {
 
         val chat = ChatCompat.getChat()
         val alreadyShown = key == loadedKey && !chat.`chattweaks$isEmpty`()
+        // without a file nothing is saved, so leaving before the history has loaded doesn't overwrite it
+        activeFile = if (alreadyShown) file else null
         if (alreadyShown && !reconnected) {
             return
         }
 
         val sessionTime = if (reconnected) Instant.now().epochSecond else 0L
         if (alreadyShown) {
-            chat.`chattweaks$beginSession`(emptyList(), false, sessionTime)
+            chat.`chattweaks$beginSession`(null, sessionTime)
             return
         }
 
-        val clear = !chat.`chattweaks$isEmpty`()
-        loadedKey = key
+        loadedKey = null
+        chat.`chattweaks$clear`()
         IO.execute {
             //~ if =1.8.9 'read(file, ops)' -> 'read(file)'
             val entries = ChatHistoryStorage.read(file, ops)
             client.execute {
-                if (key == activeKey) {
-                    ChatCompat.getChat().`chattweaks$beginSession`(entries, clear, sessionTime)
+                // rejoining right away loads the same history twice
+                if (key == activeKey && loadedKey == null) {
+                    loadedKey = key
+                    activeFile = file
+                    ChatCompat.getChat().`chattweaks$beginSession`(entries, sessionTime)
                 }
             }
         }

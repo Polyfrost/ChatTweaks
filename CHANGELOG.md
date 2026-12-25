@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the first messages after joining a server getting lost when chat still showed another server's messages
+- Fixed messages sent right as you join ending up on the wrong side of the session marker
+
 ## [1.2.9] - 2026-12-25
 
 ### Changed

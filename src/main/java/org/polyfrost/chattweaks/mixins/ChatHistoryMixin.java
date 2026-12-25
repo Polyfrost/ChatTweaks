@@ -2,6 +2,7 @@ package org.polyfrost.chattweaks.mixins;
 
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.ChatHistory;
 import org.polyfrost.chattweaks.features.ChatHistoryEntry;
@@ -90,19 +91,27 @@ public abstract class ChatHistoryMixin implements ChatHistoryAccess {
     }
 
     @Override
-    public void chattweaks$beginSession(List<ChatHistoryEntry> restored, boolean clear, long sessionTime) {
-        if (clear) {
+    public void chattweaks$clear() {
+        this.allMessages.clear();
+        chattweaks$markers.clear();
+        chattweaks$sessions.clear();
+        CompactChat.clear();
+        //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
+        this.refreshTrimmedMessages();
+    }
+
+    @Override
+    public void chattweaks$beginSession(@Nullable List<ChatHistoryEntry> restored, long sessionTime) {
+        List<GuiMessage> arrived = List.of();
+        if (restored != null) {
+            arrived = List.copyOf(this.allMessages);
             this.allMessages.clear();
-            chattweaks$markers.clear();
-            chattweaks$sessions.clear();
-            CompactChat.clear();
-        }
-        if (!restored.isEmpty()) {
             chattweaks$restore(restored);
         }
         if (sessionTime > 0L) {
             chattweaks$startSession(sessionTime);
         }
+        this.allMessages.addAll(0, arrived);
         //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
         this.refreshTrimmedMessages();
     }
