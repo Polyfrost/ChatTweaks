@@ -1,6 +1,7 @@
 package org.polyfrost.chattweaks.mixins;
 
 import net.minecraft.client.gui.components.ChatComponent;
+import org.jspecify.annotations.Nullable;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.util.RingList;
 import org.spongepowered.asm.mixin.Final;
@@ -14,17 +15,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //? if >=26.1 {
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 //?} elif >=1.21.11 {
 /*import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?} elif > 1.8.9 {
 /*import net.minecraft.client.gui.GuiGraphics;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
 *///?} else {
-/*import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -44,7 +41,7 @@ public abstract class ChatRescaleMixin {
     @Shadow
     @Final
     @Mutable
-    private List<?> trimmedMessages;
+    private List<Object> trimmedMessages;
 
     //? if = 1.8.9 {
     /*@Shadow
@@ -60,9 +57,6 @@ public abstract class ChatRescaleMixin {
     public abstract void resetChatScroll();
 
     @Shadow
-    public abstract boolean isChatFocused();
-
-    @Shadow
     public abstract int getLinesPerPage();
 
     //? if > 1.8.9 && <26.1 {
@@ -70,17 +64,32 @@ public abstract class ChatRescaleMixin {
     protected abstract boolean isChatHidden();
     *///?}
 
+    @Shadow
+    private int chatScrollbarPos;
+
+    @Shadow
+    //~ if =1.8.9 'newMessageSinceScroll' -> 'hasNewMessagesSinceScroll'
+    private boolean newMessageSinceScroll;
+
     @Unique
-    private boolean chattweaks$dirty;
+    private static final int chattweaks$BATCH = 100;
+
+    @Unique
+    private static final int chattweaks$BATCHES_PER_FRAME = 10;
+
+    @Unique
+    private static final int chattweaks$LINES_AHEAD = 100;
 
     @Unique
     private boolean chattweaks$partlyWrapped;
 
+    // null to start over from the newest message
     @Unique
-    private boolean chattweaks$internalRefresh;
+    @Nullable
+    private Object chattweaks$oldestWrapped;
 
     @Unique
-    private int chattweaks$wrapLimit;
+    private boolean chattweaks$wrapping;
 
     @Inject(method = "<init>", at = @At("TAIL"))
     private void chattweaks$useRingLists(CallbackInfo ci) {
@@ -94,112 +103,109 @@ public abstract class ChatRescaleMixin {
 
     @Inject(method = "clearMessages", at = @At("HEAD"))
     private void chattweaks$resetOnClear(CallbackInfo ci) {
-        chattweaks$dirty = false;
         chattweaks$partlyWrapped = false;
     }
 
     // cancels before other mods' hooks: those that already ran at HEAD, such as Chatting's, would never reach RETURN
-    @Inject(method = "rescaleChat", at = @At("HEAD"), cancellable = true)
-    private void chattweaks$deferUnfocusedRescale(CallbackInfo ci) {
-        if (chattweaks$internalRefresh || !ChatTweaks.config.modEnabled || this.isChatFocused()) {
+    //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
+    @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"), cancellable = true)
+    private void chattweaks$deferRefresh(CallbackInfo ci) {
+        if (chattweaks$wrapping) {
+            return;
+        }
+        if (!ChatTweaks.config.modEnabled) {
+            chattweaks$partlyWrapped = false;
             return;
         }
         this.resetChatScroll();
-        chattweaks$dirty = true;
+        chattweaks$partlyWrapped = true;
+        chattweaks$oldestWrapped = null;
         ci.cancel();
     }
 
-    //? if > 1.8.9 {
-    @ModifyArg(method = "refreshTrimmedMessages", at = @At(value = "INVOKE", target = "Lcom/google/common/collect/Lists;reverse(Ljava/util/List;)Ljava/util/List;", remap = false))
-    private List<?> chattweaks$limitMessages(List<?> messages) {
-        int limit = chattweaks$consumeWrapLimit(messages.size());
-        return limit < messages.size() ? messages.subList(0, limit) : messages;
-    }
-
-    @Unique
-    //?} else {
+    //? if = 1.8.9 {
     /*@WrapWithCondition(method = "addMessage(Lnet/minecraft/network/chat/Component;IIZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;removeMessage(I)V"))
     private boolean chattweaks$keepWrappedMessage(ChatComponent instance, int id, Component message, int messageId, int ticks, boolean refreshing) {
         return !refreshing;
     }
-
-    @ModifyExpressionValue(method = "rescaleChat", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", remap = false))
     *///?}
-    private int chattweaks$consumeWrapLimit(int size) {
-        int limit = chattweaks$wrapLimit;
-        chattweaks$wrapLimit = 0;
-        chattweaks$dirty = false;
-        chattweaks$partlyWrapped = limit > 0 && limit < size;
-        return chattweaks$partlyWrapped ? limit : size;
-    }
 
     //? if >=26.1 {
     //~ if >=26.4 'Font;IIIL' -> 'Font;IL'
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("HEAD"))
     //~ if >=26.4 'ticks, int mouseX, int mouseY, ChatComponent' -> 'ticks, ChatComponent'
     private void chattweaks$prepareForRender(GuiGraphicsExtractor graphics, Font font, int ticks, ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
-        if (!chattweaks$dirty && !chattweaks$partlyWrapped) {
+        if (!chattweaks$partlyWrapped) {
             return;
         }
-        chattweaks$syncBeforeRender(mode != ChatComponent.DisplayMode.BACKGROUND || this.isChatFocused());
+        chattweaks$wrapVisible();
     }
     //?} elif >=1.21.11 {
     /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V", at = @At("HEAD"))
     private void chattweaks$prepareForRender(GuiGraphics graphics, Font font, int ticks, int mouseX, int mouseY, boolean focused, boolean changeCursor, CallbackInfo ci) {
-        if ((!chattweaks$dirty && !chattweaks$partlyWrapped) || this.isChatHidden()) {
+        if (!chattweaks$partlyWrapped || this.isChatHidden()) {
             return;
         }
-        chattweaks$syncBeforeRender(focused || this.isChatFocused());
+        chattweaks$wrapVisible();
     }
     *///?} elif > 1.8.9 {
     /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At("HEAD"))
     private void chattweaks$prepareForRender(GuiGraphics graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
-        if ((!chattweaks$dirty && !chattweaks$partlyWrapped) || this.isChatHidden()) {
+        if (!chattweaks$partlyWrapped || this.isChatHidden()) {
             return;
         }
-        chattweaks$syncBeforeRender(focused || this.isChatFocused());
+        chattweaks$wrapVisible();
     }
     *///?} else {
     /*@Inject(method = "render", at = @At("HEAD"))
     private void chattweaks$prepareForRender(int ticks, CallbackInfo ci) {
-        if ((!chattweaks$dirty && !chattweaks$partlyWrapped) || this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN) {
+        if (!chattweaks$partlyWrapped || this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN) {
             return;
         }
-        chattweaks$syncBeforeRender(this.isChatFocused());
+        chattweaks$wrapVisible();
     }
     *///?}
 
-    @Inject(method = "scrollChat", at = @At("HEAD"))
-    private void chattweaks$flushForScroll(CallbackInfo ci) {
-        if (chattweaks$dirty || chattweaks$partlyWrapped) {
-            chattweaks$rewrap(0);
-        }
-    }
-
+    // GuiMessage is a record, so only identity tells apart two equal messages
+    @SuppressWarnings("ReferenceEquality")
     @Unique
-    private void chattweaks$syncBeforeRender(boolean focused) {
-        if (!ChatTweaks.config.modEnabled || focused) {
-            chattweaks$rewrap(0);
-            return;
-        }
+    private void chattweaks$wrapVisible() {
+        List<?> history = this.allMessages;
+        int scroll = this.chatScrollbarPos;
         int page = this.getLinesPerPage();
-        if (chattweaks$dirty) {
-            chattweaks$rewrap(page + 1);
-        }
-        if (chattweaks$partlyWrapped && this.trimmedMessages.size() < page) {
-            chattweaks$rewrap(0);
-        }
-    }
-
-    @Unique
-    private void chattweaks$rewrap(int limit) {
-        chattweaks$wrapLimit = limit;
-        chattweaks$internalRefresh = true;
-        try {
+        int limit = ChatTweaks.config.increaseChatHistoryLimit;
+        //~ if =1.8.9 'newMessageSinceScroll' -> 'hasNewMessagesSinceScroll'
+        boolean newMessages = this.newMessageSinceScroll;
+        // vanilla scrolls for every line it adds while scrolled up
+        this.chatScrollbarPos = 0;
+        chattweaks$wrapping = true;
+        for (int i = 0; i < chattweaks$BATCHES_PER_FRAME && chattweaks$partlyWrapped; i++) {
+            if (chattweaks$oldestWrapped != null && this.trimmedMessages.size() >= scroll + page + chattweaks$LINES_AHEAD) {
+                break;
+            }
+            int from = history.size();
+            while (from > 0 && history.get(from - 1) != chattweaks$oldestWrapped) {
+                from--;
+            }
+            int to = Math.min(from + chattweaks$BATCH, history.size());
+            List<Object> lines = from == 0 ? new RingList<>() : this.trimmedMessages;
+            // vanilla only adds lines below the ones it has, so older messages are wrapped on their own and then moved above
+            this.allMessages = history.subList(from, to);
+            this.trimmedMessages = new RingList<>();
             //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
             this.refreshTrimmedMessages();
-        } finally {
-            chattweaks$internalRefresh = false;
+            lines.addAll(this.trimmedMessages);
+            this.trimmedMessages = lines;
+            chattweaks$oldestWrapped = to == 0 ? null : history.get(to - 1);
+            chattweaks$partlyWrapped = to < history.size() && lines.size() < limit;
+            if (lines.size() > limit) {
+                lines.subList(limit, lines.size()).clear();
+            }
         }
+        chattweaks$wrapping = false;
+        this.allMessages = history;
+        this.chatScrollbarPos = Math.clamp(this.trimmedMessages.size() - page, 0, scroll);
+        //~ if =1.8.9 'newMessageSinceScroll' -> 'hasNewMessagesSinceScroll'
+        this.newMessageSinceScroll = newMessages;
     }
 }

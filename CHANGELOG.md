@@ -10,9 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Improved how Mention Ping detects messages (#44)
+- Saving chat history now uses much less CPU
 - Updated to OneConfig 1.12.1
 - Moved the build to the shared Polyfrost Gradle plugin and fixed the problems its code checks found
 - Now requires Fabric Loader 0.19.5 or newer (0.20.1 on Minecraft 26.4)
+
+### Fixed
+
+- Fixed chat freezing with a long history when opening it, changing its settings or using Chatting's tabs and search
 
 ## [1.2.8] - 2026-12-24
 

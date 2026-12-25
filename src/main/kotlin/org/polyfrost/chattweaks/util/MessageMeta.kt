@@ -13,4 +13,8 @@ interface MessageMeta {
     fun `chattweaks$getCount`(): Int = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
 
     fun `chattweaks$setCount`(count: Int): Unit = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
+
+    fun `chattweaks$getJson`(): String? = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
+
+    fun `chattweaks$setJson`(json: String): Unit = throw UnsupportedOperationException("Implemented by MutableComponentMixin")
 }
