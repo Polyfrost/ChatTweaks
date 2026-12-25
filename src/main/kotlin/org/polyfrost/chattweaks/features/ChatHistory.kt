@@ -84,7 +84,7 @@ object ChatHistory {
     private fun onJoin(handler: ClientPacketListener, client: Minecraft) {
         val connection = handler.connection
         val reconnected = lastConnection?.refersTo(connection) != true
-        lastConnection = WeakReference(connection)
+        lastConnection = null
         pausedFile = null
 
         val key = if (ChatTweaks.config.modEnabled && ChatTweaks.config.saveChatHistory) serverKey(client) else null
@@ -97,7 +97,9 @@ object ChatHistory {
         }
 
         val file = ChatHistoryStorage.fileFor(user, key)
-        val loading = !reconnected && file == activeFile && loadedFile == null
+        // proxies can log in again on the same connection before the history has loaded
+        val loading = !reconnected && loadedFile == null
+        lastConnection = WeakReference(connection)
         activeFile = file
         //? if > 1.8.9 {
         val ops = RegistryOps.create(JsonOps.INSTANCE, handler.registryAccess())
@@ -107,23 +109,25 @@ object ChatHistory {
 
         val chat = ChatCompat.getChat()
         val alreadyShown = file == loadedFile && !chat.`chattweaks$isEmpty`()
-        if (loading || alreadyShown && !reconnected) {
+        if (alreadyShown && !reconnected) {
             return
         }
 
-        val sessionTime = if (reconnected) Instant.now().epochSecond else 0L
+        val sessionTime = if (reconnected || loading) Instant.now().epochSecond else 0L
         if (alreadyShown) {
             chat.`chattweaks$beginSession`(null, sessionTime)
             return
         }
 
         loadedFile = null
-        chat.`chattweaks$clear`()
+        if (!loading) {
+            chat.`chattweaks$clear`()
+        }
         IO.execute {
             //~ if =1.8.9 'read(file, ops)' -> 'read(file)'
             val entries = ChatHistoryStorage.read(file, ops)
             client.execute {
-                // rejoining right away loads the same history twice
+                // joining again while it loads reads the same history twice
                 if (file == activeFile && loadedFile == null) {
                     loadedFile = file
                     ChatCompat.getChat().`chattweaks$beginSession`(entries, sessionTime)
