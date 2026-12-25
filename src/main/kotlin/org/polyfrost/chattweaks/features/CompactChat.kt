@@ -71,13 +71,13 @@ object CompactChat {
 
     // GuiMessage is a record, so only identity tells apart two equal messages
     @JvmStatic
-    fun drop(allMessages: MutableList<GuiMessage>, message: GuiMessage): Int {
+    fun drop(allMessages: MutableList<GuiMessage>, message: GuiMessage): Boolean {
         for (i in allMessages.indices) {
             if (allMessages[i] === message) {
                 allMessages.removeAt(i)
-                return i
+                return true
             }
         }
-        return -1
+        return false
     }
 }

@@ -5,5 +5,8 @@ inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost
 inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost/chattweaks/util/HoveredUrl
 inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost/chattweaks/util/MessageRecorder
 inject-interface net/minecraft/network/chat/MutableComponent org/polyfrost/chattweaks/util/MessageMeta
-#? if = 1.8.9
+#? if = 1.8.9 {
 #inject-interface net/minecraft/client/GuiMessage org/polyfrost/chattweaks/util/ChatLineParent
+#?} elif < 26.1 {
+#inject-interface net/minecraft/client/GuiMessage$Line org/polyfrost/chattweaks/util/ChatLineParent
+#?}
