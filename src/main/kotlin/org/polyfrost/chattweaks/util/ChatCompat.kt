@@ -2,6 +2,7 @@ package org.polyfrost.chattweaks.util
 
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.components.ChatComponent
+import net.minecraft.client.gui.screens.ChatScreen
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
@@ -118,6 +119,10 @@ object ChatCompat {
 
     @JvmStatic
     fun addRecentChat(command: String) {
+        val recentChat = getChat().recentChat
+        // don't lose the player's place if they are browsing older messages
+        val screen = (getScreen() as? ChatScreen)?.takeIf { it.historyPos == recentChat.size }
         getChat().addRecentChat(command)
+        screen?.historyPos = recentChat.size
     }
 }

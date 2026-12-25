@@ -38,10 +38,8 @@ public abstract class ChatScreenMixin {
     @Shadow
     private String historyBuffer;
 
-    // only written here, vanilla reads it
-    @SuppressWarnings("UnusedVariable")
     @Shadow
-    private int historyPos;
+    public int historyPos;
 
     //? if > 1.8.9 {
     @Shadow

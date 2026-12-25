@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Fixed the Up key skipping messages just sent with Shift+Enter
+- Fixed the Up key skipping messages just sent with Shift+Enter or by clicking a command in chat
 
 ## [1.2.8] - 2026-12-24
 
