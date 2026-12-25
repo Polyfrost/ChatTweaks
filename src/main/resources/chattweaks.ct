@@ -1,5 +1,6 @@
 classTweaker v1 official
 accessible field net/minecraft/client/gui/screens/ChatScreen input Lnet/minecraft/client/gui/components/EditBox;
+accessible field net/minecraft/client/gui/screens/ChatScreen historyPos I
 inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost/chattweaks/util/ChatHistoryAccess
 inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost/chattweaks/util/HoveredUrl
 inject-interface net/minecraft/client/gui/components/ChatComponent org/polyfrost/chattweaks/util/MessageRecorder
