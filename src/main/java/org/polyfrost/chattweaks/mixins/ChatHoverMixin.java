@@ -11,11 +11,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 //?}
 //? if = 1.8.9 {
-/*import net.minecraft.client.gui.screens.ChatScreen;
-import net.minecraft.network.chat.Component;
+/*import net.minecraft.network.chat.Component;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
-import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatLineParent;
 *///?}
 //? if >=26.1 {
@@ -112,7 +110,7 @@ public abstract class ChatHoverMixin implements HoveredUrl {
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;translatef(FFF)V", ordinal = 0))
     private void chattweaks$captureChatPose(int ticks, CallbackInfo ci) {
-        if (!(ChatCompat.getScreen() instanceof ChatScreen)) {
+        if (!this.isChatFocused()) {
             return;
         }
         chattweaks$modelView.clear();
