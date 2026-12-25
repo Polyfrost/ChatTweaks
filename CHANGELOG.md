@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed messages that arrive right as you join ending up on the wrong side of the session marker
 - Fixed chat history being shown to and saved for the wrong account after switching accounts
 - Fixed the wrong lines disappearing when a repeated message stacks while Chatting's chat tabs or search hide messages on 1.21.1 and 1.21.11
+- Fixed image previews opening for the wrong message while Chatting's chat tabs or search hide messages on 1.21.1 and 1.21.11
 
 ## [1.2.9] - 2026-12-25
 

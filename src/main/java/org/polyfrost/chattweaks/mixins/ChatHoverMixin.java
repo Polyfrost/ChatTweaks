@@ -10,9 +10,10 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 //?}
+//? if <26.1
+//import net.minecraft.network.chat.Component;
 //? if = 1.8.9 {
-/*import net.minecraft.network.chat.Component;
-import org.lwjgl.BufferUtils;
+/*import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 *///?}
 //? if >=26.1 {
@@ -293,12 +294,6 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     }
     //?}
 
-    //? if > 1.8.9 && <26.1 {
-    /*@Shadow
-    @Final
-    private List<GuiMessage> allMessages;
-    *///?}
-
     @Unique
     //? if > 1.8.9 {
     private GuiMessage.@Nullable Line chattweaks$cachedLine;
@@ -341,23 +336,11 @@ public abstract class ChatHoverMixin implements HoveredUrl {
     private String chattweaks$message(int index) {
         //? if >=26.1 {
         GuiMessage message = trimmedMessages.get(index).parent();
-        //?} elif > 1.8.9 {
-        /*int run = -1;
-        for (int i = 0; i <= index; i++) {
-            if (trimmedMessages.get(i).endOfEntry()) {
-                run++;
-            }
-        }
-        if (run < 0 || run >= allMessages.size()) {
-            return null;
-        }
-        GuiMessage message = allMessages.get(run);
-        *///?} else {
+        return message == null ? null : Spacing.strip(message.content().getString());
+        //?} else {
         /*Component content = trimmedMessages.get(index).chattweaks$getParent();
         return content == null ? null : Spacing.strip(content.getString());
         *///?}
-        //? if > 1.8.9
-        return message == null ? null : Spacing.strip(message.content().getString());
     }
 
     // the cache holds the line object itself, and line records with equal text still need a fresh lookup
