@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 /*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 *///?}
+//? if >=26.1
+import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 //? if <26.1 {
 /*import net.minecraft.client.gui.GuiGraphics;
@@ -44,6 +46,11 @@ public abstract class ChatScreenMixin {
 
     @Shadow
     public int historyPos;
+
+    //? if >=26.1 {
+    @Shadow
+    private CommandSuggestions commandSuggestions;
+    //?}
 
     //? if > 1.8.9 {
     @Shadow
@@ -122,6 +129,11 @@ public abstract class ChatScreenMixin {
         if (!shiftEnter || !ChatTweaks.config.modEnabled || !ChatTweaks.config.shiftChat) {
             return false;
         }
+        //? if >=26.1 {
+        if (!commandSuggestions.hasAllowedInput()) {
+            return false;
+        }
+        //?}
         handleChatInput(input.getValue(), true);
         chattweaks$resetInput();
         return true;
