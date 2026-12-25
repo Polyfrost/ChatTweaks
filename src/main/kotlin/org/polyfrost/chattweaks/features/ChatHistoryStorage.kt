@@ -121,12 +121,16 @@ object ChatHistoryStorage {
                     writer.beginObject().name("session").value(entry.sessionTime).endObject()
                     continue
                 }
-                //? if > 1.8.9 {
-                val message = ComponentSerialization.CODEC.encodeStart(ops, component).result().orElse(null) ?: continue
-                //?} else
-                //val message = JsonParser.parseString(Component.Serializer.toJson(component))
-                writer.beginObject().name("message")
-                GSON.toJson(message, writer)
+                val meta = component as? MessageMeta
+                var json = meta?.`chattweaks$getJson`()
+                if (json == null) {
+                    //? if > 1.8.9 {
+                    json = ComponentSerialization.CODEC.encodeStart(ops, component).result().map(GSON::toJson).orElse(null) ?: continue
+                    //?} else
+                    //json = Component.Serializer.toJson(component)
+                    meta?.`chattweaks$setJson`(json)
+                }
+                writer.beginObject().name("message").jsonValue(json)
                 if (entry.time != 0L) {
                     writer.name("time").value(entry.time)
                     if (entry.count > 1) {
@@ -164,9 +168,12 @@ object ChatHistoryStorage {
 
     // entries without a time were saved with the timestamp and counter already in the message
     private fun restored(message: Component, entry: JsonObject): ChatHistoryEntry {
-        if (message is MessageMeta && entry.has("time")) {
-            message.`chattweaks$setTime`(entry.get("time").asLong)
-            message.`chattweaks$setCount`(if (entry.has("count")) entry.get("count").asInt else 1)
+        if (message is MessageMeta) {
+            message.`chattweaks$setJson`(GSON.toJson(entry.get("message")))
+            if (entry.has("time")) {
+                message.`chattweaks$setTime`(entry.get("time").asLong)
+                message.`chattweaks$setCount`(if (entry.has("count")) entry.get("count").asInt else 1)
+            }
         }
         return ChatHistoryEntry.message(message)
     }

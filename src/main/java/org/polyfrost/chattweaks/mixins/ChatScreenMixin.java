@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import org.polyfrost.chattweaks.ChatTweaks;
 import org.polyfrost.chattweaks.features.ImagePreview;
+import org.polyfrost.chattweaks.util.ChatCompat;
 import org.polyfrost.chattweaks.util.ChatUtils;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,6 +36,14 @@ import net.minecraft.client.input.KeyEvent;
 public abstract class ChatScreenMixin {
     @Shadow
     public EditBox input;
+
+    // only written here, vanilla reads it
+    @SuppressWarnings("UnusedVariable")
+    @Shadow
+    private String historyBuffer;
+
+    @Shadow
+    public int historyPos;
 
     //? if > 1.8.9 {
     @Shadow
@@ -71,12 +80,20 @@ public abstract class ChatScreenMixin {
     }
     //?}
 
+    // vanilla only resets the history position when chat opens
+    @Unique
+    private void chattweaks$resetInput() {
+        this.input.setValue("");
+        this.historyBuffer = "";
+        this.historyPos = ChatCompat.getChat().getRecentChat().size();
+    }
+
     //? if = 1.8.9 {
     /*// vanilla sends the message itself, so other mods' hooks on that still apply
     @WrapWithCondition(method = "keyPressed", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
     private boolean chattweaks$shiftChat(Minecraft minecraft, Screen screen, char chr, int keyCode) {
         if (ChatTweaks.config.modEnabled && ChatTweaks.config.shiftChat && Screen.hasShiftDown() && (keyCode == 28 || keyCode == 156)) {
-            input.setValue("");
+            chattweaks$resetInput();
             return false;
         }
         return true;
@@ -106,7 +123,7 @@ public abstract class ChatScreenMixin {
             return false;
         }
         handleChatInput(input.getValue(), true);
-        input.setValue("");
+        chattweaks$resetInput();
         return true;
     }
     //?}
