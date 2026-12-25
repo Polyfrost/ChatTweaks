@@ -101,11 +101,6 @@ public abstract class ChatRescaleMixin {
         }
     }
 
-    @Inject(method = "clearMessages", at = @At("HEAD"))
-    private void chattweaks$resetOnClear(CallbackInfo ci) {
-        chattweaks$partlyWrapped = false;
-    }
-
     // cancels before other mods' hooks: those that already ran at HEAD, such as Chatting's, would never reach RETURN
     //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
     @Inject(method = "refreshTrimmedMessages", at = @At("HEAD"), cancellable = true)
