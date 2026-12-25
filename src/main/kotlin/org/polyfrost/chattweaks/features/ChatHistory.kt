@@ -91,6 +91,8 @@ object ChatHistory {
         val user = client.user.profileId
         if (key == null || user == null) {
             activeFile = null
+            // what arrives from now on belongs to no file, even if chat still shows an older session
+            loadedFile = null
             return
         }
 
