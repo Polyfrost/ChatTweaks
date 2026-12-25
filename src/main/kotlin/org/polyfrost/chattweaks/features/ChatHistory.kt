@@ -50,10 +50,10 @@ object ChatHistory {
 
     private var lastConnection: WeakReference<Connection>? = null
 
-    private var loadedKey: String? = null
-    private var activeKey: String? = null
-    private var pausedKey: String? = null
+    // the file whose messages chat shows, or null until they have loaded
+    private var loadedFile: Path? = null
     private var activeFile: Path? = null
+    private var pausedFile: Path? = null
 
     //? if > 1.8.9
     private var activeOps: DynamicOps<JsonElement>? = null
@@ -73,29 +73,30 @@ object ChatHistory {
 
     @JvmStatic
     fun onDisconnected() {
-        pausedKey = null
-        if (activeKey == null) {
+        pausedFile = null
+        if (activeFile == null) {
             return
         }
         save()
-        activeKey = null
+        activeFile = null
     }
 
     private fun onJoin(handler: ClientPacketListener, client: Minecraft) {
         val connection = handler.connection
         val reconnected = lastConnection?.refersTo(connection) != true
         lastConnection = WeakReference(connection)
-        pausedKey = null
+        pausedFile = null
 
         val key = if (ChatTweaks.config.modEnabled && ChatTweaks.config.saveChatHistory) serverKey(client) else null
         val user = client.user.profileId
         if (key == null || user == null) {
-            activeKey = null
+            activeFile = null
             return
         }
 
         val file = ChatHistoryStorage.fileFor(user, key)
-        activeKey = key
+        val loading = !reconnected && file == activeFile && loadedFile == null
+        activeFile = file
         //? if > 1.8.9 {
         val ops = RegistryOps.create(JsonOps.INSTANCE, handler.registryAccess())
         activeOps = ops
@@ -103,10 +104,8 @@ object ChatHistory {
         lastSave = System.currentTimeMillis()
 
         val chat = ChatCompat.getChat()
-        val alreadyShown = key == loadedKey && !chat.`chattweaks$isEmpty`()
-        // without a file nothing is saved, so leaving before the history has loaded doesn't overwrite it
-        activeFile = if (alreadyShown) file else null
-        if (alreadyShown && !reconnected) {
+        val alreadyShown = file == loadedFile && !chat.`chattweaks$isEmpty`()
+        if (loading || alreadyShown && !reconnected) {
             return
         }
 
@@ -116,16 +115,15 @@ object ChatHistory {
             return
         }
 
-        loadedKey = null
+        loadedFile = null
         chat.`chattweaks$clear`()
         IO.execute {
             //~ if =1.8.9 'read(file, ops)' -> 'read(file)'
             val entries = ChatHistoryStorage.read(file, ops)
             client.execute {
                 // rejoining right away loads the same history twice
-                if (key == activeKey && loadedKey == null) {
-                    loadedKey = key
-                    activeFile = file
+                if (file == activeFile && loadedFile == null) {
+                    loadedFile = file
                     ChatCompat.getChat().`chattweaks$beginSession`(entries, sessionTime)
                 }
             }
@@ -134,18 +132,18 @@ object ChatHistory {
 
     private fun onTick() {
         val saving = ChatTweaks.config.modEnabled && ChatTweaks.config.saveChatHistory
-        if (activeKey == null) {
-            if (pausedKey == null || !saving) {
+        if (activeFile == null) {
+            if (pausedFile == null || !saving) {
                 return
             }
-            activeKey = pausedKey
-            pausedKey = null
+            activeFile = pausedFile
+            pausedFile = null
             lastSave = System.currentTimeMillis()
         }
         if (!saving) {
             save()
-            pausedKey = activeKey
-            activeKey = null
+            pausedFile = activeFile
+            activeFile = null
             return
         }
         val interval = maxOf(5, minOf(60, ChatTweaks.config.saveChatHistoryInterval)) * 1000L
@@ -158,10 +156,10 @@ object ChatHistory {
     }
 
     private fun onStopping() {
-        pausedKey = null
-        if (activeKey != null) {
+        pausedFile = null
+        if (activeFile != null) {
             save()
-            activeKey = null
+            activeFile = null
         }
         IO.shutdown()
         try {
@@ -175,6 +173,8 @@ object ChatHistory {
 
     private fun save() {
         val file = activeFile ?: return
+        // chat doesn't have the saved messages yet, so writing it would drop them
+        if (file != loadedFile) return
         //? if > 1.8.9
         val ops = activeOps ?: return
         val entries = ChatCompat.getChat().`chattweaks$captureHistory`()
