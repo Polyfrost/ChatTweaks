@@ -131,36 +131,43 @@ public abstract class ChatRescaleMixin {
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("HEAD"))
     //~ if >=26.4 'ticks, int mouseX, int mouseY, ChatComponent' -> 'ticks, ChatComponent'
     private void chattweaks$prepareForRender(GuiGraphicsExtractor graphics, Font font, int ticks, ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
-        if (!chattweaks$partlyWrapped) {
-            return;
-        }
-        chattweaks$wrapVisible();
+        chattweaks$prepareLines();
     }
     //?} elif >=1.21.11 {
     /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V", at = @At("HEAD"))
     private void chattweaks$prepareForRender(GuiGraphics graphics, Font font, int ticks, int mouseX, int mouseY, boolean focused, boolean changeCursor, CallbackInfo ci) {
-        if (!chattweaks$partlyWrapped || this.isChatHidden()) {
+        if (this.isChatHidden()) {
             return;
         }
-        chattweaks$wrapVisible();
+        chattweaks$prepareLines();
     }
     *///?} elif > 1.8.9 {
     /*@Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;IIIZ)V", at = @At("HEAD"))
     private void chattweaks$prepareForRender(GuiGraphics graphics, int ticks, int mouseX, int mouseY, boolean focused, CallbackInfo ci) {
-        if (!chattweaks$partlyWrapped || this.isChatHidden()) {
+        if (this.isChatHidden()) {
             return;
         }
-        chattweaks$wrapVisible();
+        chattweaks$prepareLines();
     }
     *///?} else {
     /*@Inject(method = "render", at = @At("HEAD"))
     private void chattweaks$prepareForRender(int ticks, CallbackInfo ci) {
-        if (!chattweaks$partlyWrapped || this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN) {
+        if (this.minecraft.options.chatVisibility == ChatVisiblity.HIDDEN) {
             return;
         }
-        chattweaks$wrapVisible();
+        chattweaks$prepareLines();
     }
     *///?}
+
+    @Unique
+    private void chattweaks$prepareLines() {
+        if (chattweaks$partlyWrapped) {
+            chattweaks$wrapVisible();
+        }
+        int from = Math.max(0, this.chatScrollbarPos - chattweaks$LINES_AHEAD);
+        int to = this.chatScrollbarPos + this.getLinesPerPage() + chattweaks$LINES_AHEAD;
+        MessageDecorator.hideRepeatedStamps(this.trimmedMessages, from, to);
+    }
 
     // GuiMessage is a record, so only identity tells apart two equal messages
     @SuppressWarnings("ReferenceEquality")
@@ -184,17 +191,13 @@ public abstract class ChatRescaleMixin {
                 while (from > 0 && history.get(from - 1) != chattweaks$oldestWrapped) {
                     from--;
                 }
-                int to = MessageDecorator.endOfStamp(history, Math.min(from + chattweaks$BATCH, history.size()));
+                int to = Math.min(from + chattweaks$BATCH, history.size());
                 List<Object> lines = from == 0 ? new RingList<>() : this.trimmedMessages;
                 // vanilla only adds lines below the ones it has, so older messages are wrapped on their own and then moved above
                 this.allMessages = history.subList(from, to);
                 this.trimmedMessages = new RingList<>();
-                String newestStamp = MessageDecorator.getLastStamp();
                 //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
                 this.refreshTrimmedMessages();
-                if (from > 0 && !newestStamp.isEmpty()) {
-                    MessageDecorator.setLastStamp(newestStamp);
-                }
                 lines.addAll(this.trimmedMessages);
                 this.trimmedMessages = lines;
                 chattweaks$oldestWrapped = to == 0 ? null : history.get(to - 1);
