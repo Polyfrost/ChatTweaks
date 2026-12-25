@@ -174,33 +174,36 @@ public abstract class ChatRescaleMixin {
         // vanilla scrolls for every line it adds while scrolled up
         this.chatScrollbarPos = 0;
         chattweaks$wrapping = true;
-        for (int i = 0; i < chattweaks$BATCHES_PER_FRAME && chattweaks$partlyWrapped; i++) {
-            if (chattweaks$oldestWrapped != null && this.trimmedMessages.size() >= scroll + page + chattweaks$LINES_AHEAD) {
-                break;
+        try {
+            for (int i = 0; i < chattweaks$BATCHES_PER_FRAME && chattweaks$partlyWrapped; i++) {
+                if (chattweaks$oldestWrapped != null && this.trimmedMessages.size() >= scroll + page + chattweaks$LINES_AHEAD) {
+                    break;
+                }
+                int from = history.size();
+                while (from > 0 && history.get(from - 1) != chattweaks$oldestWrapped) {
+                    from--;
+                }
+                int to = Math.min(from + chattweaks$BATCH, history.size());
+                List<Object> lines = from == 0 ? new RingList<>() : this.trimmedMessages;
+                // vanilla only adds lines below the ones it has, so older messages are wrapped on their own and then moved above
+                this.allMessages = history.subList(from, to);
+                this.trimmedMessages = new RingList<>();
+                //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
+                this.refreshTrimmedMessages();
+                lines.addAll(this.trimmedMessages);
+                this.trimmedMessages = lines;
+                chattweaks$oldestWrapped = to == 0 ? null : history.get(to - 1);
+                chattweaks$partlyWrapped = to < history.size() && lines.size() < limit;
+                if (lines.size() > limit) {
+                    lines.subList(limit, lines.size()).clear();
+                }
             }
-            int from = history.size();
-            while (from > 0 && history.get(from - 1) != chattweaks$oldestWrapped) {
-                from--;
-            }
-            int to = Math.min(from + chattweaks$BATCH, history.size());
-            List<Object> lines = from == 0 ? new RingList<>() : this.trimmedMessages;
-            // vanilla only adds lines below the ones it has, so older messages are wrapped on their own and then moved above
-            this.allMessages = history.subList(from, to);
-            this.trimmedMessages = new RingList<>();
-            //~ if =1.8.9 'refreshTrimmedMessages' -> 'rescaleChat'
-            this.refreshTrimmedMessages();
-            lines.addAll(this.trimmedMessages);
-            this.trimmedMessages = lines;
-            chattweaks$oldestWrapped = to == 0 ? null : history.get(to - 1);
-            chattweaks$partlyWrapped = to < history.size() && lines.size() < limit;
-            if (lines.size() > limit) {
-                lines.subList(limit, lines.size()).clear();
-            }
+        } finally {
+            chattweaks$wrapping = false;
+            this.allMessages = history;
+            this.chatScrollbarPos = Math.clamp(this.trimmedMessages.size() - page, 0, scroll);
+            //~ if =1.8.9 'newMessageSinceScroll' -> 'hasNewMessagesSinceScroll'
+            this.newMessageSinceScroll = newMessages;
         }
-        chattweaks$wrapping = false;
-        this.allMessages = history;
-        this.chatScrollbarPos = Math.clamp(this.trimmedMessages.size() - page, 0, scroll);
-        //~ if =1.8.9 'newMessageSinceScroll' -> 'hasNewMessagesSinceScroll'
-        this.newMessageSinceScroll = newMessages;
     }
 }
