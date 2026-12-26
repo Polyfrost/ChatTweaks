@@ -113,7 +113,11 @@ class StoredMessageTest {
         try {
             assumeFalse(Files.isWritable(dir))
             assertNull(readOrNull(file))
+            // without access to the folder, the file looks like it doesn't exist
+            dir.toFile().setExecutable(false)
+            assertNull(readOrNull(file))
         } finally {
+            dir.toFile().setExecutable(true)
             dir.toFile().setWritable(true)
         }
         assertEquals("{", Files.readString(file))

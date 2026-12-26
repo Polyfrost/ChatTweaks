@@ -45,11 +45,12 @@ object ChatHistoryStorage {
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(serverKey.toByteArray()), 0, 4)
 
     // null if the file is unreadable and could not be backed up, so it must not be written
+    // a file in a folder that can't be accessed is unreadable, not missing
     //? if > 1.8.9 {
     fun read(file: Path, ops: DynamicOps<JsonElement>): List<ChatHistoryEntry>? {
     //?} else
     //fun read(file: Path): List<ChatHistoryEntry>? {
-        if (!Files.isRegularFile(file)) {
+        if (Files.notExists(file)) {
             return emptyList()
         }
         try {
