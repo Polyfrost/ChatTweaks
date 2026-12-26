@@ -54,6 +54,7 @@ object ChatHistory {
     private var loadedFile: Path? = null
     private var activeFile: Path? = null
     private var pausedFile: Path? = null
+    private var clearedAfterSession = false
 
     //? if > 1.8.9
     private var activeOps: DynamicOps<JsonElement>? = null
@@ -81,11 +82,24 @@ object ChatHistory {
         activeFile = null
     }
 
+    @JvmStatic
+    fun onCleared() {
+        // a player can also clear chat during a session
+        if (activeFile == null && pausedFile == null) {
+            clearedAfterSession = true
+        }
+    }
+
     private fun onJoin(handler: ClientPacketListener, client: Minecraft) {
         val connection = handler.connection
         val reconnected = lastConnection?.refersTo(connection) != true
         lastConnection = null
         pausedFile = null
+        // when a proxy switches servers, the game puts the chat it cleared back
+        if (reconnected && clearedAfterSession) {
+            loadedFile = null
+        }
+        clearedAfterSession = false
 
         val key = if (ChatTweaks.config.modEnabled && ChatTweaks.config.saveChatHistory) serverKey(client) else null
         val user = client.user.profileId
