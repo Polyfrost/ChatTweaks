@@ -9,7 +9,9 @@ import net.minecraft.server.Bootstrap
 import net.minecraft.network.chat.Component
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertSame
+import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -90,6 +92,34 @@ class StoredMessageTest {
     }
 
     @Test
+    fun backsUpAnUnreadableHistoryBeforeReplacingIt() {
+        val file = dir.resolve("history.json")
+        // no backup may replace an older one
+        val broken = listOf("""{"version":1,"entries":[{"mess""", """{"version":99,"entries":[]}""", "", "[]", """{"version":1}""")
+        for ((index, content) in broken.withIndex()) {
+            Files.writeString(file, content)
+            assertEquals(0, read(file).size)
+            write(file, listOf(ChatHistoryEntry.message(message("new $index", TIME, 1))))
+        }
+        assertEquals(broken, (1..broken.size).map { Files.readString(dir.resolve("history.broken-$it.json")) })
+        assertMessage(read(file).single(), "new ${broken.lastIndex}", TIME, 1)
+    }
+
+    @Test
+    fun reportsAnUnreadableHistoryThatCantBeBackedUp() {
+        val file = dir.resolve("history.json")
+        Files.writeString(file, "{")
+        dir.toFile().setWritable(false)
+        try {
+            assumeFalse(Files.isWritable(dir))
+            assertNull(readOrNull(file))
+        } finally {
+            dir.toFile().setWritable(true)
+        }
+        assertEquals("{", Files.readString(file))
+    }
+
+    @Test
     fun addsCounterWithoutChangingTheMessage() {
         val message = message("Steve joined the party.", TIME, 3)
         assertEquals("Steve joined the party. (3)", MessageDecorator.decorate(message, message).string)
@@ -105,7 +135,9 @@ class StoredMessageTest {
         assertEquals(count, meta.`chattweaks$getCount`())
     }
 
-    private fun read(file: Path): List<ChatHistoryEntry> {
+    private fun read(file: Path): List<ChatHistoryEntry> = checkNotNull(readOrNull(file))
+
+    private fun readOrNull(file: Path): List<ChatHistoryEntry>? {
         //~ if =1.8.9 'file, JsonOps.INSTANCE' -> 'file'
         return ChatHistoryStorage.read(file, JsonOps.INSTANCE)
     }

@@ -125,7 +125,7 @@ object ChatHistory {
         }
         IO.execute {
             //~ if =1.8.9 'read(file, ops)' -> 'read(file)'
-            val entries = ChatHistoryStorage.read(file, ops)
+            val entries = ChatHistoryStorage.read(file, ops) ?: return@execute
             client.execute {
                 // joining again while it loads reads the same history twice
                 if (file == activeFile && loadedFile == null) {
