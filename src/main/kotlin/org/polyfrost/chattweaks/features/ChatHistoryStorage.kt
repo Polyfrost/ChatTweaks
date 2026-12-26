@@ -14,7 +14,6 @@ import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.network.chat.Component
 import org.polyfrost.chattweaks.ChatTweaks
 import org.polyfrost.chattweaks.util.MessageMeta
-import org.slf4j.LoggerFactory
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -25,7 +24,6 @@ import java.util.UUID
 import java.util.regex.Pattern
 
 object ChatHistoryStorage {
-    private val LOGGER = LoggerFactory.getLogger(ChatHistoryStorage::class.java)
     private val GSON = Gson()
     private const val FORMAT = 1
     private const val MAX_NAME_LENGTH = 48
@@ -46,30 +44,23 @@ object ChatHistoryStorage {
     private fun digest(serverKey: String): String =
         HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(serverKey.toByteArray()), 0, 4)
 
+    // null if the file is unreadable and could not be backed up, so it must not be written
+    // a file in a folder that can't be accessed is unreadable, not missing
     //? if > 1.8.9 {
-    fun read(file: Path, ops: DynamicOps<JsonElement>): List<ChatHistoryEntry> {
+    fun read(file: Path, ops: DynamicOps<JsonElement>): List<ChatHistoryEntry>? {
     //?} else
-    //fun read(file: Path): List<ChatHistoryEntry> {
-        if (!Files.isRegularFile(file)) {
+    //fun read(file: Path): List<ChatHistoryEntry>? {
+        if (Files.notExists(file)) {
             return emptyList()
         }
         try {
-            val root = Files.newBufferedReader(file).use { JsonParser.parseReader(it) }
-            if (!root.isJsonObject) {
-                return emptyList()
-            }
-            val content = root.asJsonObject
-            if (!content.has("version") || content.get("version").asInt > FORMAT) {
-                LOGGER.warn("Ignoring chat history {} written by a newer version of ChatTweaks", file)
-                return emptyList()
-            }
-            val entries = content.get("entries")
-            if (entries == null || !entries.isJsonArray) {
-                return emptyList()
-            }
+            val content = Files.newBufferedReader(file).use { JsonParser.parseReader(it) }.asJsonObject
+            val version = requireNotNull(content.get("version")) { "The version is missing" }.asInt
+            require(version <= FORMAT) { "Written by a newer version of ChatTweaks" }
+            val entries = requireNotNull(content.get("entries")) { "The entries are missing" }.asJsonArray
 
             val out = ArrayList<ChatHistoryEntry>()
-            for (element in entries.asJsonArray) {
+            for (element in entries) {
                 if (!element.isJsonObject) {
                     continue
                 }
@@ -94,10 +85,11 @@ object ChatHistoryStorage {
                     out.add(restored(component, entry))
                 }
             }
+            // a Minecraft update can change the format of messages
+            require(entries.size() == 0 || out.any { it.message != null }) { "None of the messages can be read" }
             return out
         } catch (e: Exception) {
-            LOGGER.error("Failed to read chat history from {}", file, e)
-            return emptyList()
+            return if (BrokenFiles.moveAside(file, "chat history", e)) emptyList() else null
         }
     }
 
