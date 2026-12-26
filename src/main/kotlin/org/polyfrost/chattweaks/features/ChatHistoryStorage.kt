@@ -85,6 +85,8 @@ object ChatHistoryStorage {
                     out.add(restored(component, entry))
                 }
             }
+            // a Minecraft update can change the format of messages
+            require(entries.size() == 0 || out.any { it.message != null }) { "None of the messages can be read" }
             return out
         } catch (e: Exception) {
             return if (BrokenFiles.moveAside(file, "chat history", e)) emptyList() else null

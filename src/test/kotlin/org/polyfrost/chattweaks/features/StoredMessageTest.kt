@@ -95,7 +95,14 @@ class StoredMessageTest {
     fun backsUpAnUnreadableHistoryBeforeReplacingIt() {
         val file = dir.resolve("history.json")
         // no backup may replace an older one
-        val broken = listOf("""{"version":1,"entries":[{"mess""", """{"version":99,"entries":[]}""", "", "[]", """{"version":1}""")
+        val broken = listOf(
+            """{"version":1,"entries":[{"mess""",
+            """{"version":99,"entries":[]}""",
+            "",
+            "[]",
+            """{"version":1}""",
+            """{"version":1,"entries":[{"message":{"unknown":"format"}},{"session":1700000000}]}""",
+        )
         for ((index, content) in broken.withIndex()) {
             Files.writeString(file, content)
             assertEquals(0, read(file).size)
