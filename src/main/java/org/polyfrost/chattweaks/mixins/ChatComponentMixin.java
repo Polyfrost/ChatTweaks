@@ -5,7 +5,8 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
 //? if > 1.8.9 {
 import net.minecraft.network.chat.MessageSignature;
-//?} else {
+//?}
+//? if < 26.1 {
 /*import com.llamalad7.mixinextras.sugar.Local;
 import org.polyfrost.chattweaks.util.ChatLineParent;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
@@ -83,6 +84,13 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     private void chattweaks$afterAddMessage(Component component, @Nullable MessageSignature signature, @Nullable GuiMessageTag tag, CallbackInfo ci) {
         CompactChat.settle(this.allMessages);
     }
+
+    //~ if >=1.21.11 'List;add(ILjava/lang/Object;)V", ordinal = 0, remap = false), index = 1' -> 'List;addFirst(Ljava/lang/Object;)V", remap = false)'
+    @ModifyArg(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE", target = "Ljava/util/List;add(ILjava/lang/Object;)V", ordinal = 0, remap = false), index = 1)
+    private Object chattweaks$rememberParent(Object line, @Local(argsOnly = true) GuiMessage message) {
+        ((ChatLineParent) line).chattweaks$setParent(message.content());
+        return line;
+    }
     *///?} else {
     /*@Inject(method = "addMessage(Lnet/minecraft/network/chat/Component;I)V", at = @At("HEAD"), cancellable = true)
     private void chattweaks$onAddMessage(Component component, int id, CallbackInfo ci) {
@@ -118,10 +126,7 @@ public abstract class ChatComponentMixin implements MessageRecorder {
     // GuiMessage and its lines are records, so only identity tells apart two equal messages
     @SuppressWarnings("ReferenceEquality")
     @Unique
-    //? if >=26.1 || =1.8.9 {
     private void chattweaks$untrim(GuiMessage message) {
-    //?} else
-    //private void chattweaks$untrim(int index) {
         if (trimmedMessages.isEmpty()) {
             return;
         }
@@ -129,9 +134,8 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         int from = -1;
         int to = -1;
 
-        //? if >=26.1 || =1.8.9 {
         for (int i = 0; i < trimmedMessages.size(); i++) {
-            //~ if =1.8.9 'trimmedMessages.get(i).parent() == message' -> '((ChatLineParent) trimmedMessages.get(i)).chattweaks$getParent() == message.content()'
+            //~ if <26.1 'trimmedMessages.get(i).parent() == message' -> '((ChatLineParent) trimmedMessages.get(i)).chattweaks$getParent() == message.content()'
             if (trimmedMessages.get(i).parent() == message) {
                 if (from < 0) {
                     from = i;
@@ -141,24 +145,6 @@ public abstract class ChatComponentMixin implements MessageRecorder {
                 break;
             }
         }
-        //?} else {
-        /*int run = -1;
-        for (int i = 0; i < trimmedMessages.size(); i++) {
-            if (!trimmedMessages.get(i).endOfEntry()) {
-                continue;
-            }
-            run++;
-            if (run == index) {
-                from = i;
-            } else if (run == index + 1) {
-                to = i;
-                break;
-            }
-        }
-        if (from >= 0 && to < 0) {
-            to = trimmedMessages.size();
-        }
-        *///?}
 
         if (from < 0) {
             return;
@@ -227,11 +213,9 @@ public abstract class ChatComponentMixin implements MessageRecorder {
         if (ChatTweaks.config.consecutiveCompactChat && (allMessages.isEmpty() || allMessages.getFirst() != found)) {
             return 1;
         }
-        int dropped = CompactChat.drop(allMessages, found);
-        if (dropped < 0) {
+        if (!CompactChat.drop(allMessages, found)) {
             return 1;
         }
-        //~ if >1.8.9 && <26.1 'untrim(found)' -> 'untrim(dropped)'
         chattweaks$untrim(found);
         return found.content() instanceof MessageMeta meta ? Math.max(1, meta.chattweaks$getCount()) + 1 : 2;
     }
