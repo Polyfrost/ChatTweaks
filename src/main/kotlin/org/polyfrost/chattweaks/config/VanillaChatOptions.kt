@@ -12,8 +12,8 @@ import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import java.util.concurrent.atomic.AtomicBoolean
 
 object VanillaChatOptions {
-    private const val CATEGORY = "General"
-    private const val BEHAVIOR = "Behavior"
+    private const val CATEGORY = "chattweaks.config.category.general"
+    private const val BEHAVIOR = "chattweaks.config.subcategory.behavior"
 
     private val saveQueued = AtomicBoolean()
 
@@ -25,37 +25,37 @@ object VanillaChatOptions {
         tree.put(
             dropdown(
                 "vanilla_chat_visibility",
-                "Chat Visibility",
-                "Which messages are shown in chat.",
-                arrayOf("Shown", "Commands Only", "Hidden"),
+                "chattweaks.config.vanilla.chat-visibility",
+                "chattweaks.config.vanilla.chat-visibility.description",
+                arrayOf("chattweaks.config.vanilla.chat-visibility.option.shown", "chattweaks.config.vanilla.chat-visibility.option.commands-only", "chattweaks.config.vanilla.chat-visibility.option.hidden"),
                 Options::chatVisibility,
             ),
         )
 
-        tree.put(toggle("vanilla_chat_colors", "Colors", "Show colored text in chat.", Options::chatColors, true))
-        tree.put(toggle("vanilla_chat_links", "Web Links", "Make links in chat clickable.", Options::chatLinks))
-        tree.put(toggle("vanilla_chat_links_prompt", "Prompt on Links", "Ask for confirmation before opening a link from chat.", Options::chatLinksPrompt))
+        tree.put(toggle("vanilla_chat_colors", "chattweaks.config.vanilla.chat-colors", "chattweaks.config.vanilla.chat-colors.description", Options::chatColors, true))
+        tree.put(toggle("vanilla_chat_links", "chattweaks.config.vanilla.chat-links", "chattweaks.config.vanilla.chat-links.description", Options::chatLinks))
+        tree.put(toggle("vanilla_chat_links_prompt", "chattweaks.config.vanilla.chat-links-prompt", "chattweaks.config.vanilla.chat-links-prompt.description", Options::chatLinksPrompt))
         //~}
         //? if > 1.8.9 {
-        tree.put(toggle("vanilla_auto_suggestions", "Command Suggestions", "Show command suggestions while typing.", Options::autoSuggestions))
+        tree.put(toggle("vanilla_auto_suggestions", "chattweaks.config.vanilla.auto-suggestions", "chattweaks.config.vanilla.auto-suggestions.description", Options::autoSuggestions))
         tree.put(
             toggle(
                 "vanilla_hide_matched_names",
-                "Hide Matched Names",
-                "Hide messages from players hidden by the social interactions screen, even when the server changes their name.",
+                "chattweaks.config.vanilla.hide-matched-names",
+                "chattweaks.config.vanilla.hide-matched-names.description",
                 Options::hideMatchedNames,
             ),
         )
         tree.put(
             toggle(
                 "vanilla_only_show_secure_chat",
-                "Only Show Secure Chat",
-                "Only show messages that are signed by their sender.",
+                "chattweaks.config.vanilla.only-show-secure-chat",
+                "chattweaks.config.vanilla.only-show-secure-chat.description",
                 Options::onlyShowSecureChat,
             ),
         )
         //? if >=1.21.10
-        tree.put(toggle("vanilla_save_chat_drafts", "Save Chat Drafts", "Keep an unsent message when the chat is closed.", Options::saveChatDrafts))
+        tree.put(toggle("vanilla_save_chat_drafts", "chattweaks.config.vanilla.save-chat-drafts", "chattweaks.config.vanilla.save-chat-drafts.description", Options::saveChatDrafts))
 
         tree.put(chatDelay())
         //?}
@@ -87,8 +87,8 @@ object VanillaChatOptions {
 
     //? if > 1.8.9 {
     private fun chatDelay(): Property<Float> {
-        val title = "Chat Delay"
-        val description = "Delay before received messages are shown, in seconds."
+        val title = "chattweaks.config.vanilla.chat-delay"
+        val description = "chattweaks.config.vanilla.chat-delay.description"
         val property = Properties.functional(
             { options()?.chatDelay()?.get()?.toFloat() ?: 0f },
             { value: Float? ->
