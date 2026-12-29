@@ -418,8 +418,13 @@ object ImagePreview {
         }
         y = clamp(y, MARGIN + PADDING, guiHeight - MARGIN - PADDING - contentHeight)
 
-        //? if >=26.1
+        //? if >=26.1 {
         graphics.nextStratum()
+        //?} elif = 1.21.1 {
+        /*// above hover tooltips and the items in them, below toasts
+        graphics.pose().pushPose()
+        graphics.pose().translate(0F, 0F, 700F)
+        *///?}
 
         background(graphics, x, y, contentWidth, contentHeight)
 
@@ -445,6 +450,8 @@ object ImagePreview {
             footerY += LINE_HEIGHT
         }
         text(graphics, font, footer, x, footerY, footerColor)
+        //? if = 1.21.1
+        //graphics.pose().popPose()
     }
 
     private fun describe(entry: Preview, url: String) {
@@ -510,7 +517,7 @@ object ImagePreview {
         //?} elif >=1.21.8 {
         /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, null)
         *///?} elif > 1.8.9 {
-        /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 400)
+        /*TooltipRenderUtil.renderTooltipBackground(graphics, x, y, width, height, 0)
         *///?} else {
         /*graphics.renderTooltipBackground(x, y, width, height)
         *///?}
