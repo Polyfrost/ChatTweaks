@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed chat history being lost when its file can't be read, the old file is now kept as a backup
 - Fixed chat history being replaced when a message arrived before you rejoined a server with Don't Clear Chat History off
 - Fixed the wrong lines disappearing when a repeated message stacks while Chatting's chat tabs or search hide messages on 1.21.1 and 1.21.11
+- Fixed image previews showing an empty box on 1.21.1
 - Fixed image previews opening for the wrong message while Chatting's chat tabs or search hide messages on 1.21.1 and 1.21.11
 - Fixed image previews using twice as much memory as needed before 26.4, and never freeing it on 1.8.9
 - Reduced stuttering when image previews appear on 1.8.9
