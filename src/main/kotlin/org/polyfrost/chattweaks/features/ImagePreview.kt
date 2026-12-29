@@ -22,7 +22,10 @@ import net.minecraft.client.renderer.texture.TextureResources
 //?} else {
 /*//? if >=1.21.8
 import net.minecraft.client.renderer.RenderPipelines
+//? if > 1.8.9 {
 import net.minecraft.client.renderer.texture.DynamicTexture
+//?} else
+import org.polyfrost.chattweaks.compat.PreviewTexture
 *///?}
 //? if > 1.8.9
 import net.minecraft.network.chat.Component
@@ -92,7 +95,6 @@ object ImagePreview {
         }
     }
 
-    //? if > 1.8.9
     private var textureCounter = 0
     private var controlWasDown = false
     private var promptFor: Preview? = null
@@ -106,7 +108,6 @@ object ImagePreview {
         @JvmField
         var failure: String? = null
 
-        @Volatile
         @JvmField
         var pending: NativeImage? = null
 
@@ -268,21 +269,23 @@ object ImagePreview {
         *///?} elif > 1.8.9 {
         /*val dynamicTexture = DynamicTexture(image)
         *///?} else {
-        /*val dynamicTexture = DynamicTexture(image.image)
+        /*val dynamicTexture = PreviewTexture(image)
         *///?}
-        //? if > 1.8.9 {
+        //~ if =1.8.9 '.fromNamespaceAndPath(' -> '('
         val texture = Identifier.fromNamespaceAndPath("chattweaks", "preview_${textureCounter++}")
         entry.texture = texture
         //? if >=26.4 {
         mc.textureManager.registerProvider(texture, ExternalTextureProvider(resources))
         //?} else
         //mc.textureManager.register(texture, dynamicTexture)
-        //?} else
-        //entry.texture = mc.textureManager.register("chattweaks_preview", dynamicTexture)
         entry.imageWidth = image.width
         entry.imageHeight = image.height
-        //? if >=26.4
+        //? if >=26.4 {
         image.close()
+        //?} elif > 1.8.9 {
+        /*// closes the image, which the texture would otherwise keep in memory next to the copy on the GPU
+        dynamicTexture.setPixels(NativeImage(1, 1, true))
+        *///?}
     }
 
     private fun decode(bytes: ByteArray): NativeImage? = try {
@@ -316,8 +319,19 @@ object ImagePreview {
         if (image == null) {
             return fail(entry, "Unsupported image format")
         }
-        entry.pending = image
-        entry.state = STATE_READY
+        finish(entry, image)
+    }
+
+    // the preview can drop out of the cache while its image loads, and nothing would close the image then
+    private fun finish(entry: Preview, image: NativeImage) {
+        Minecraft.getInstance().execute {
+            if (CACHE.containsValue(entry)) {
+                entry.pending = image
+                entry.state = STATE_READY
+            } else {
+                image.close()
+            }
+        }
     }
 
     private fun resolveImgur(url: String): String {
@@ -624,8 +638,7 @@ object ImagePreview {
                 val image = decode(body)
                     ?: ImageTranscoder.toPng(body)?.let { decode(it) }
                     ?: return fail(entry, "Unsupported image format")
-                entry.pending = image
-                entry.state = STATE_READY
+                finish(entry, image)
             }
         } catch (_: IOException) {
             fail(entry, LOAD_FAILED)
