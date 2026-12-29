@@ -108,7 +108,6 @@ object ImagePreview {
         @JvmField
         var failure: String? = null
 
-        @Volatile
         @JvmField
         var pending: NativeImage? = null
 
@@ -320,8 +319,19 @@ object ImagePreview {
         if (image == null) {
             return fail(entry, "Unsupported image format")
         }
-        entry.pending = image
-        entry.state = STATE_READY
+        finish(entry, image)
+    }
+
+    // the preview can drop out of the cache while its image loads, and nothing would close the image then
+    private fun finish(entry: Preview, image: NativeImage) {
+        Minecraft.getInstance().execute {
+            if (CACHE.containsValue(entry)) {
+                entry.pending = image
+                entry.state = STATE_READY
+            } else {
+                image.close()
+            }
+        }
     }
 
     private fun resolveImgur(url: String): String {
@@ -628,8 +638,7 @@ object ImagePreview {
                 val image = decode(body)
                     ?: ImageTranscoder.toPng(body)?.let { decode(it) }
                     ?: return fail(entry, "Unsupported image format")
-                entry.pending = image
-                entry.state = STATE_READY
+                finish(entry, image)
             }
         } catch (_: IOException) {
             fail(entry, LOAD_FAILED)
