@@ -25,8 +25,10 @@ class NativeImage(image: BufferedImage) : AutoCloseable {
 // vanilla's DynamicTexture keeps its pixels, and the texture manager never lets go of released textures
 class PreviewTexture(image: NativeImage) : AbstractTexture() {
     init {
-        TextureUtil.prepare(glId, image.width, image.height)
-        TextureUtil.uploadTexture(glId, image.pixels, image.width, image.height)
+        // the glId property is the raw field, which stays -1 until this creates the texture
+        val id = getGlId()
+        TextureUtil.prepare(id, image.width, image.height)
+        TextureUtil.uploadTexture(id, image.pixels, image.width, image.height)
     }
 
     override fun load(resourceManager: ResourceManager) {}
