@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed image previews opening for the wrong message while Chatting's chat tabs or search hide messages on 1.21.1 and 1.21.11
 - Fixed image previews using twice as much memory as needed before 26.4, and never freeing it on 1.8.9
 - Fixed the game freezing for a moment when an image preview appeared on 1.8.9
-- Fixed a memory leak when many image previews were opened while they were still loading
+- Fixed a memory leak on 1.21.1 and newer when many image previews were opened while they were still loading
 
 ## [1.2.9] - 2026-12-25
 
