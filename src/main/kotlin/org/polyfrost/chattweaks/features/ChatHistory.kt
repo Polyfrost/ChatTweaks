@@ -220,7 +220,7 @@ object ChatHistory {
         //? if > 1.8.9 {
         val world = singleplayer.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().fileName ?: return null
         //?} else
-        //val world = Path.of(singleplayer.worldSaveName)
+        //val world = Path.of(singleplayer.worldSaveName ?: return null)
         return "singleplayer/$world"
     }
 

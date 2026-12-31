@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed image previews using twice as much memory as needed before 26.4, and never freeing it on 1.8.9
 - Reduced stuttering when image previews appear on 1.8.9
 - Fixed a memory leak on 1.21.1 and newer when many image previews were opened while they were still loading
+- Fixed an error on 1.8.9 when watching a Keyframe replay before joining a world or server
 
 ## [1.2.9] - 2026-12-25
 
