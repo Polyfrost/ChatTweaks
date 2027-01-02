@@ -329,7 +329,7 @@ class ChatTweaksConfig : Config("${ChatTweaks.ID}.json", "/assets/chattweaks/cha
         ) {
             addCallback(option, Runnable { ChatCompat.rescaleChat() })
         }
-        for (option in arrayOf("consecutiveCompactChat", "dontCompactScreenshots", "compactChatTime")) {
+        for (option in arrayOf("consecutiveCompactChat", "dontCompactScreenshots", "compactChatTime", "compactChatFormat", "compactChatColor")) {
             addDependency(option, "compactChat")
         }
         for (

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Compact Chat, Chat Timestamps and Image Preview options are now grayed out while they do nothing
+- Compact Chat, Chat Timestamps and Image Preview options are now grayed out while their switch is off
 
 ### Fixed
 
