@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Compact Chat, Chat Timestamps and Image Preview options are now grayed out while their switch is off
+
 ### Fixed
 
 - Fixed the first messages after joining a server getting lost when chat still showed another server's messages
