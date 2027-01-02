@@ -3,6 +3,7 @@ package org.polyfrost.chattweaks.config
 import org.polyfrost.chattweaks.ChatTweaks
 import org.polyfrost.chattweaks.util.ChatCompat
 import org.polyfrost.oneconfig.api.config.v1.Config
+import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.annotations.Color
 import org.polyfrost.oneconfig.api.config.v1.annotations.Dropdown
 import org.polyfrost.oneconfig.api.config.v1.annotations.Slider
@@ -327,6 +328,25 @@ class ChatTweaksConfig : Config("${ChatTweaks.ID}.json", "/assets/chattweaks/cha
         )
         ) {
             addCallback(option, Runnable { ChatCompat.rescaleChat() })
+        }
+        for (option in arrayOf("consecutiveCompactChat", "dontCompactScreenshots", "compactChatTime")) {
+            addDependency(option, "compactChat")
+        }
+        for (
+        option in arrayOf(
+            "timestampsFormat", "timestampsStyle", "timestampsBrackets", "timestampsLeftBracket", "timestampsRightBracket",
+            "timestampsColor", "onlyNewTimestamps", "secondsOnTimestamps",
+        )
+        ) {
+            addDependency(option, "timestamps")
+        }
+        for (option in arrayOf("timestampsBrackets", "timestampsLeftBracket", "timestampsRightBracket", "onlyNewTimestamps")) {
+            addDependency(option, "Chat Timestamps Style") {
+                if (timestampsStyle == 0) Property.Display.SHOWN else Property.Display.DISABLED
+            }
+        }
+        for (option in arrayOf("imagePreviewTrustedHosts", "imagePreviewWarningAccepted", "imagePreviewWidth")) {
+            addDependency(option, "imagePreview")
         }
         hideIf("timestampsLeftBracket") { timestampsBrackets != 5 }
         hideIf("timestampsRightBracket") { timestampsBrackets != 5 }
